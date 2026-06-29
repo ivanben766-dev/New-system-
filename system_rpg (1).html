@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SYSTEM — SHADOW PROTOCOL</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#020308;--bg2:#05070f;--bg3:#080c1a;
+  --cyan:#00e5ff;--cyan-dim:rgba(0,229,255,.12);--cyan-glow:rgba(0,229,255,.35);
+  --blue:#1a73e8;--purple:#7c3aed;--purple-dim:rgba(124,58,237,.15);
+  --red:#ff1a44;--red-dim:rgba(255,26,68,.15);
+  --gold:#b8862b;--gold-dim:rgba(184,134,43,.2);--gold-bright:#c99a3a;
+  --green:#00c96e;--white:#ffffff;
+  --text:#c0d0e0;--text2:#5a6a7d;
+  --border-c:rgba(0,229,255,.16);--border-p:rgba(124,58,237,.2);--border-r:rgba(255,26,68,.22);
+  --font-d:'Orbitron',monospace;--font-m:'Share Tech Mono',monospace;--font-b:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border-c);border-radius:2px;}
+
+/* ═══ BOOT ═══ */
+#boot{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+#boot-canvas{position:absolute;inset:0;width:100%;height:100%;}
+#boot-content{position:relative;z-index:2;width:90%;max-width:420px;}
+.boot-logo{font-family:var(--font-d);font-size:11px;letter-spacing:6px;color:var(--cyan);text-align:center;margin-bottom:40px;opacity:0;animation:fadein .5s ease .3s forwards;text-shadow:0 0 30px var(--cyan);}
+.boot-logo span{display:block;font-size:22px;font-weight:900;letter-spacing:4px;color:#fff;margin-bottom:4px;}
+.boot-line{font-family:var(--font-m);font-size:13px;color:var(--cyan);margin-bottom:10px;opacity:0;white-space:nowrap;display:flex;align-items:center;gap:8px;}
+.boot-line .bprefix{color:var(--text2);}
+.boot-line.done .bprefix{color:var(--green);}
+.boot-line.done{color:var(--green);}
+.boot-bar-wrap{margin-top:24px;opacity:0;animation:fadein .3s ease forwards;}
+.boot-bar-label{font-family:var(--font-m);font-size:10px;color:var(--text2);letter-spacing:2px;margin-bottom:8px;display:flex;justify-content:space-between;}
+.boot-bar{height:3px;background:rgba(0,229,255,.1);border:1px solid var(--border-c);overflow:hidden;}
+.boot-bar-fill{height:100%;width:0%;background:var(--cyan);transition:width .05s linear;box-shadow:0 0 10px var(--cyan);}
+.boot-status{font-family:var(--font-m);font-size:10px;color:var(--text2);margin-top:8px;letter-spacing:2px;min-height:16px;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* ═══ INTRO ═══ */
+#intro-screen{position:fixed;inset:0;z-index:9998;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+#intro-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.intro-content{position:relative;z-index:2;text-align:center;padding:20px;}
+.intro-question{font-family:var(--font-d);font-size:clamp(16px,5vw,26px);letter-spacing:3px;color:#fff;text-shadow:0 0 30px var(--cyan);margin-bottom:40px;opacity:0;animation:fadein .8s ease .6s forwards;}
+.intro-question small{display:block;font-size:.55em;color:var(--text2);letter-spacing:6px;margin-bottom:12px;}
+.intro-btns{display:flex;gap:20px;justify-content:center;opacity:0;animation:fadein .6s ease 1.2s forwards;}
+.intro-btn{font-family:var(--font-d);font-size:11px;letter-spacing:4px;padding:14px 40px;border-radius:4px;cursor:pointer;transition:all .2s;}
+.intro-btn-yes{border:1px solid var(--cyan);background:rgba(0,229,255,.08);color:var(--cyan);}
+.intro-btn-yes:hover{background:rgba(0,229,255,.2);box-shadow:0 0 30px rgba(0,229,255,.4);}
+.intro-btn-no{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--text2);}
+.class-card.locked{opacity:.35;cursor:default;border-color:rgba(255,255,255,.06);}
+.class-card.locked .class-card-name{color:var(--text2);}
+.class-card.locked .class-card-sub{color:var(--red);font-size:9px;letter-spacing:1px;}
+.intro-init{position:relative;z-index:2;text-align:left;width:90%;max-width:400px;display:none;}
+.intro-init-logo{font-family:var(--font-d);font-size:10px;letter-spacing:5px;color:var(--cyan);text-align:center;margin-bottom:36px;text-shadow:0 0 30px var(--cyan);}
+.intro-init-logo b{display:block;font-size:22px;font-weight:900;letter-spacing:4px;color:#fff;margin-bottom:4px;}
+.intro-line{font-family:var(--font-m);font-size:13px;color:var(--cyan);margin-bottom:10px;opacity:0;display:flex;align-items:center;gap:8px;}
+.intro-line .pre{color:var(--text2);}
+.intro-line.done{color:var(--green);}
+.intro-final{display:none;text-align:center;margin-top:30px;}
+.intro-final-txt{font-family:var(--font-d);font-size:18px;letter-spacing:6px;color:#fff;text-shadow:0 0 40px var(--cyan),0 0 80px var(--purple);animation:pulse-glow 2s ease-in-out infinite;}
+@keyframes pulse-glow{50%{text-shadow:0 0 60px var(--cyan),0 0 100px var(--purple);}}
+
+/* ═══ SYSTEM ALERT ═══ */
+#sys-alert{position:fixed;top:0;left:0;right:0;z-index:8000;pointer-events:none;}
+.sal{background:rgba(4,6,16,.97);border-bottom:2px solid var(--cyan);padding:14px 18px;display:flex;align-items:flex-start;gap:12px;transform:translateY(-100%);transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 4px 40px rgba(0,229,255,.2);}
+.sal.show{transform:translateY(0);}
+.sal.warn{border-color:var(--red);box-shadow:0 4px 40px rgba(255,26,68,.25);}
+.sal.boss{border-color:var(--red);background:rgba(12,0,4,.98);box-shadow:0 4px 40px rgba(255,26,68,.4);}
+.sal.gold{border-color:var(--gold);box-shadow:0 4px 40px rgba(184,134,43,.25);}
+.sal.green{border-color:var(--green);box-shadow:0 4px 40px rgba(0,201,110,.2);}
+.sal.lvl{border-color:var(--purple);box-shadow:0 4px 40px rgba(124,58,237,.4);}
+.sal.system{border-color:rgba(0,229,255,.6);background:rgba(0,10,20,.98);}
+.sal-icon{font-size:22px;flex-shrink:0;line-height:1;width:34px;height:34px;display:grid;place-items:center;border:1px solid currentColor;border-radius:8px;background:rgba(255,255,255,.03);}
+.sal-body{flex:1;}
+.sal-tag{font-family:var(--font-m);font-size:9px;letter-spacing:3px;color:var(--cyan);margin-bottom:3px;}
+.sal.warn .sal-tag,.sal.boss .sal-tag{color:var(--red);}
+.sal.gold .sal-tag{color:var(--gold);}
+.sal.green .sal-tag{color:var(--green);}
+.sal.lvl .sal-tag{color:var(--purple);}
+.sal-msg{font-family:var(--font-m);font-size:13px;color:#fff;line-height:1.5;}
+.sal-sub{font-family:var(--font-m);font-size:10px;color:var(--text2);margin-top:3px;}
+
+/* ═══ NOTIF STACK ═══ */
+#notif-stack{position:fixed;top:80px;right:12px;z-index:7000;display:flex;flex-direction:column;gap:8px;width:min(310px,calc(100vw - 24px));pointer-events:none;align-items:flex-end;}
+.ncard{width:100%;background:rgba(3,5,16,.97);border:1px solid var(--border-c);border-left:3px solid var(--cyan);padding:11px 14px 11px 16px;transform:translateX(calc(100% + 20px));opacity:0;transition:transform .38s cubic-bezier(.12,.9,.28,1.08),opacity .22s ease;border-radius:6px;box-shadow:0 8px 32px rgba(0,0,0,.5),0 0 20px rgba(0,229,255,.1);position:relative;overflow:hidden;}
+.ncard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),transparent);animation:ncard-timer 3.8s linear forwards;transform-origin:left;}
+@keyframes ncard-timer{from{transform:scaleX(1);}to{transform:scaleX(0);}}
+.ncard.show{transform:translateX(0);opacity:1;}
+.ncard.hide{transform:translateX(calc(100% + 20px));opacity:0;transition:transform .32s cubic-bezier(.7,0,1,.5),opacity .25s ease .08s;}
+.ncard.warn{border-left-color:var(--red);border-color:var(--border-r);}
+.ncard.warn::after{background:linear-gradient(90deg,var(--red),transparent);}
+.ncard.gold{border-left-color:var(--gold-bright);border-color:var(--gold-dim);}
+.ncard.gold::after{background:linear-gradient(90deg,var(--gold-bright),transparent);}
+.ncard.purple{border-left-color:var(--purple);border-color:var(--border-p);}
+.ncard.purple::after{background:linear-gradient(90deg,var(--purple),transparent);}
+.ncard.green{border-left-color:var(--green);border-color:rgba(0,201,110,.2);}
+.ncard.green::after{background:linear-gradient(90deg,var(--green),transparent);}
+.ncard-title{font-family:var(--font-m);font-size:9px;letter-spacing:3px;color:var(--cyan);margin-bottom:4px;}
+.ncard.warn .ncard-title{color:var(--red);}
+.ncard.gold .ncard-title{color:var(--gold-bright);}
+.ncard.purple .ncard-title{color:var(--purple);}
+.ncard.green .ncard-title{color:var(--green);}
+.ncard-body{font-family:var(--font-m);font-size:12px;color:var(--text);line-height:1.4;}
+
+/* ═══ LEVEL UP CINEMATIC ═══ */
+#lu-screen{position:fixed;inset:0;z-index:8500;background:rgba(0,0,0,0);display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+#lu-screen.active{display:flex;animation:lu-bg-in .4s ease forwards;}
+@keyframes lu-bg-in{from{background:rgba(0,0,0,0);}to{background:rgba(0,1,6,.97);}}
+#lu-canvas{position:absolute;inset:0;width:100%;height:100%;}
+#lu-screen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(0,229,255,.02) 0 1px,transparent 1px 4px);pointer-events:none;z-index:1;animation:lu-scanlines 8s linear infinite;}
+@keyframes lu-scanlines{from{background-position:0 0;}to{background-position:0 100px;}}
+.lu-inner{position:relative;z-index:2;text-align:center;padding:20px;}
+.lu-tag{font-family:var(--font-m);font-size:10px;letter-spacing:8px;color:var(--cyan);margin-bottom:14px;opacity:0;animation:lu-slide-in .4s ease .1s forwards;}
+@keyframes lu-slide-in{from{opacity:0;transform:translateY(-12px);}to{opacity:1;transform:none;}}
+.lu-title{font-family:var(--font-d);font-size:clamp(26px,8vw,58px);font-weight:900;letter-spacing:8px;color:#fff;margin-bottom:8px;text-shadow:0 0 30px var(--cyan),0 0 60px var(--cyan),0 0 120px rgba(0,229,255,.5);opacity:0;animation:lu-burst .6s cubic-bezier(.12,.9,.28,1.2) .25s forwards;}
+@keyframes lu-burst{0%{opacity:0;transform:scale(.3);filter:blur(20px);}60%{opacity:1;transform:scale(1.08);filter:blur(0);}100%{opacity:1;transform:scale(1);filter:blur(0);}}
+.lu-num{font-family:var(--font-d);font-size:clamp(70px,22vw,140px);font-weight:900;color:#fff;line-height:1;text-shadow:0 0 40px var(--cyan),0 0 80px var(--cyan),0 0 160px rgba(0,229,255,.6);opacity:0;animation:lu-burst .7s cubic-bezier(.12,.9,.28,1.1) .5s forwards;}
+.lu-sub{font-family:var(--font-m);font-size:13px;color:var(--text2);margin-top:20px;letter-spacing:3px;opacity:0;animation:lu-slide-in .5s ease 1.1s forwards;}
+.lu-phrase{font-family:var(--font-m);font-size:14px;color:var(--cyan);margin-top:8px;letter-spacing:2px;text-shadow:0 0 20px var(--cyan);opacity:0;animation:lu-slide-in .5s ease 1.4s forwards;}
+.lu-new-title{font-family:var(--font-m);font-size:13px;color:var(--purple);margin-top:8px;letter-spacing:2px;text-shadow:0 0 18px var(--purple);opacity:0;animation:lu-slide-in .5s ease 1.7s forwards;}
+.lu-close{margin-top:36px;font-family:var(--font-d);font-size:9px;letter-spacing:4px;padding:13px 36px;border:1px solid var(--cyan);background:rgba(0,229,255,.06);color:var(--cyan);cursor:pointer;border-radius:4px;opacity:0;animation:lu-slide-in .5s ease 2s forwards;transition:background .2s,box-shadow .2s;position:relative;overflow:hidden;}
+.lu-close:hover{background:rgba(0,229,255,.16);box-shadow:0 0 30px rgba(0,229,255,.3);}
+
+/* ═══ CINEMATIC MILESTONE ═══ */
+#milestone-screen{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+#milestone-screen.active{display:flex;}
+#milestone-canvas{position:absolute;inset:0;}
+.milestone-inner{position:relative;z-index:2;text-align:center;padding:24px;max-width:600px;}
+.milestone-kicker{font-family:var(--font-m);font-size:9px;letter-spacing:10px;color:var(--cyan);margin-bottom:20px;opacity:0;animation:lu-slide-in .5s ease .2s forwards;}
+.milestone-title{font-family:var(--font-d);font-size:clamp(20px,6vw,42px);font-weight:900;letter-spacing:5px;color:#fff;margin-bottom:12px;text-shadow:0 0 40px var(--cyan),0 0 80px var(--purple);opacity:0;animation:lu-burst .8s cubic-bezier(.12,.9,.28,1.2) .5s forwards;}
+.milestone-sub{font-family:var(--font-m);font-size:clamp(11px,2.5vw,14px);color:var(--cyan);letter-spacing:2px;line-height:1.8;opacity:0;animation:lu-slide-in .6s ease 1s forwards;}
+.milestone-glitch{position:relative;}
+.milestone-glitch::before,.milestone-glitch::after{content:attr(data-text);position:absolute;left:0;right:0;opacity:.6;}
+.milestone-glitch::before{color:var(--red);animation:glitch-1 .5s step-end infinite;}
+.milestone-glitch::after{color:var(--cyan);animation:glitch-2 .5s step-end infinite;}
+@keyframes glitch-1{0%,100%{transform:none;clip-path:none;}10%{transform:translateX(-3px);clip-path:inset(20% 0 40% 0);}30%{transform:translateX(3px);clip-path:inset(60% 0 10% 0);}60%{transform:translateX(-2px);clip-path:inset(10% 0 70% 0);}}
+@keyframes glitch-2{0%,100%{transform:none;clip-path:none;}20%{transform:translateX(2px);clip-path:inset(50% 0 20% 0);}50%{transform:translateX(-3px);clip-path:inset(5% 0 60% 0);}80%{transform:translateX(1px);clip-path:inset(35% 0 35% 0);}}
+.milestone-close{margin-top:40px;font-family:var(--font-d);font-size:9px;letter-spacing:4px;padding:14px 40px;border:1px solid var(--cyan);background:rgba(0,229,255,.06);color:var(--cyan);cursor:pointer;border-radius:4px;opacity:0;animation:lu-slide-in .5s ease 2.5s forwards;transition:background .2s;}
+.milestone-close:hover{background:rgba(0,229,255,.16);}
+
+/* ═══ BOSS DEFEATED ═══ */
+#boss-screen{position:fixed;inset:0;z-index:8600;background:rgba(0,0,0,0);display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+#boss-screen.active{display:flex;animation:boss-bg-in .3s ease forwards;}
+@keyframes boss-bg-in{from{background:rgba(0,0,0,0);}to{background:rgba(8,0,2,.97);}}
+#boss-canvas{position:absolute;inset:0;}
+#boss-screen::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(180deg,rgba(255,26,68,.015) 0 1px,transparent 1px 4px);}
+.boss-def-inner{position:relative;z-index:2;text-align:center;padding:20px;}
+.boss-def-tag{font-family:var(--font-m);font-size:10px;letter-spacing:8px;color:var(--red);margin-bottom:14px;opacity:0;animation:lu-slide-in .3s ease .1s forwards;text-shadow:0 0 20px var(--red);}
+.boss-def-title{font-family:var(--font-d);font-size:clamp(28px,9vw,64px);font-weight:900;letter-spacing:6px;color:#fff;margin-bottom:16px;text-shadow:0 0 30px var(--red),0 0 80px rgba(255,26,68,.5);opacity:0;animation:lu-burst .5s cubic-bezier(.12,.9,.28,1.2) .2s forwards;}
+.boss-def-name{font-family:var(--font-d);font-size:clamp(16px,4vw,24px);color:var(--red);letter-spacing:4px;margin-bottom:24px;opacity:0;animation:lu-slide-in .4s ease .6s forwards;text-shadow:0 0 20px var(--red);}
+.boss-def-rewards{font-family:var(--font-m);font-size:12px;color:var(--text);letter-spacing:2px;line-height:2;opacity:0;animation:lu-slide-in .4s ease .9s forwards;}
+.boss-def-rewards b{color:var(--gold-bright);}
+.boss-def-close{margin-top:32px;font-family:var(--font-d);font-size:9px;letter-spacing:4px;padding:13px 36px;border:1px solid var(--red);background:rgba(255,26,68,.06);color:var(--red);cursor:pointer;border-radius:4px;opacity:0;animation:lu-slide-in .4s ease 1.4s forwards;transition:background .2s;}
+.boss-def-close:hover{background:rgba(255,26,68,.16);}
+
+/* ═══ MISSION FAILED ═══ */
+#failed-screen{position:fixed;inset:0;z-index:9100;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,0);}
+#failed-screen.active{display:flex;animation:failed-bg .4s ease forwards;}
+@keyframes failed-bg{to{background:rgba(10,0,2,.98);}}
+#failed-canvas{position:absolute;inset:0;}
+.failed-inner{position:relative;z-index:2;text-align:center;padding:24px;}
+.failed-tag{font-family:var(--font-m);font-size:10px;letter-spacing:10px;color:var(--red);margin-bottom:20px;text-shadow:0 0 20px var(--red);opacity:0;animation:lu-slide-in .4s ease .2s forwards;}
+.failed-title{font-family:var(--font-d);font-size:clamp(36px,12vw,80px);font-weight:900;letter-spacing:6px;color:var(--red);text-shadow:0 0 40px var(--red),0 0 80px rgba(255,26,68,.5);opacity:0;animation:lu-burst .7s cubic-bezier(.12,.9,.28,1.2) .4s forwards;}
+.failed-sub{font-family:var(--font-m);font-size:12px;color:var(--text2);letter-spacing:2px;line-height:1.8;margin-top:20px;opacity:0;animation:lu-slide-in .5s ease 1s forwards;}
+.failed-penalty{font-family:var(--font-m);font-size:13px;color:var(--red);letter-spacing:1px;margin-top:12px;opacity:0;animation:lu-slide-in .5s ease 1.3s forwards;}
+.failed-close{margin-top:36px;font-family:var(--font-d);font-size:9px;letter-spacing:4px;padding:13px 36px;border:1px solid var(--red);background:rgba(255,26,68,.06);color:var(--red);cursor:pointer;border-radius:4px;opacity:0;animation:lu-slide-in .5s ease 2s forwards;transition:background .2s;}
+.failed-close:hover{background:rgba(255,26,68,.16);}
+
+/* ═══ MODAL ═══ */
+#sys-modal{position:fixed;inset:0;z-index:8500;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.58);backdrop-filter:blur(14px);}
+#sys-modal.active{display:flex;animation:modal-backdrop .24s ease both;}
+@keyframes modal-backdrop{from{opacity:0;}to{opacity:1;}}
+.modal-panel{width:min(480px,100%);position:relative;overflow:hidden;border:1px solid var(--border-c);border-radius:14px;background:linear-gradient(145deg,rgba(6,10,26,.98),rgba(2,3,10,.96));box-shadow:0 34px 100px rgba(0,0,0,.66),0 0 50px rgba(0,229,255,.12),inset 0 1px 0 rgba(255,255,255,.06);padding:22px;animation:modal-open .38s cubic-bezier(.16,1,.3,1) both;}
+.modal-panel::before{content:'';position:absolute;left:-20%;right:-20%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--purple),transparent);}
+@keyframes modal-open{from{opacity:0;filter:blur(14px);transform:translateY(18px) scale(.96);}to{opacity:1;filter:none;transform:none;}}
+.modal-kicker{font-family:var(--font-m);font-size:10px;letter-spacing:3px;color:var(--cyan);margin-bottom:8px;}
+.modal-title{font-family:var(--font-d);font-size:17px;letter-spacing:2px;color:#fff;text-shadow:0 0 22px rgba(0,229,255,.28);margin-bottom:8px;}
+.modal-body{font-size:13px;line-height:1.55;color:var(--text);margin-bottom:18px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+.modal-confirm,.modal-cancel{font-family:var(--font-m);font-size:10px;letter-spacing:2px;padding:10px 14px;cursor:pointer;border-radius:5px;}
+.modal-confirm{border:1px solid var(--cyan);background:rgba(0,229,255,.09);color:var(--cyan);transition:background .2s;}
+.modal-confirm:hover{background:rgba(0,229,255,.2);}
+.modal-cancel{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.035);color:var(--text);}
+
+/* ═══ SYSTEM MESSAGE OVERLAY ═══ */
+#sys-msg-overlay{position:fixed;inset:0;z-index:7500;display:none;align-items:center;justify-content:center;pointer-events:none;}
+#sys-msg-overlay.active{display:flex;}
+.sys-msg-panel{background:rgba(0,5,15,.95);border:1px solid rgba(0,229,255,.3);border-radius:8px;padding:28px 36px;text-align:center;max-width:460px;width:90%;animation:sysmsg-in .5s cubic-bezier(.12,.9,.28,1.2) both;position:relative;overflow:hidden;}
+.sys-msg-panel::before{content:'';position:absolute;left:-30%;right:-30%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.sys-msg-panel::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(0,229,255,.015) 0 1px,transparent 1px 4px);pointer-events:none;}
+@keyframes sysmsg-in{from{opacity:0;transform:scale(.85);filter:blur(8px);}to{opacity:1;transform:scale(1);filter:none;}}
+.sys-msg-tag{font-family:var(--font-m);font-size:9px;letter-spacing:6px;color:var(--cyan);margin-bottom:12px;}
+.sys-msg-text{font-family:var(--font-m);font-size:clamp(13px,3vw,17px);color:#fff;letter-spacing:1px;line-height:1.6;text-shadow:0 0 20px rgba(0,229,255,.3);}
+
+/* ═══ XP FLOAT ═══ */
+.xpf{position:fixed;z-index:6000;font-family:var(--font-d);font-size:16px;font-weight:700;color:var(--cyan);text-shadow:0 0 20px var(--cyan);pointer-events:none;animation:xpf-anim 1.8s ease-out forwards;}
+@keyframes xpf-anim{0%{opacity:0;transform:translateY(0) scale(.8);}15%{opacity:1;transform:translateY(-10px) scale(1.1);}80%{opacity:1;transform:translateY(-60px) scale(1);}100%{opacity:0;transform:translateY(-80px) scale(.9);}}
+.q-burst{position:fixed;width:300px;height:300px;border-radius:50%;border:2px solid var(--cyan);pointer-events:none;animation:qburst .9s ease-out forwards;transform:translate(-50%,-50%);}
+@keyframes qburst{from{opacity:.8;transform:translate(-50%,-50%) scale(0);}to{opacity:0;transform:translate(-50%,-50%) scale(2.5);}}
+
+/* ═══ MAIN APP ═══ */
+#main-app{display:none;position:relative;isolation:isolate;}
+#main-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+body{background:radial-gradient(circle at 18% 0%,rgba(0,229,255,.1),transparent 30%),radial-gradient(circle at 86% 16%,rgba(124,58,237,.11),transparent 32%),linear-gradient(180deg,#02030a,#040610 50%,#020308);}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,transparent 0 95%,rgba(0,229,255,.025) 96% 100%),linear-gradient(180deg,transparent 0 95%,rgba(124,58,237,.02) 96% 100%);background-size:60px 60px;mask-image:radial-gradient(circle at center,black,transparent 80%);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);opacity:.15;mix-blend-mode:screen;}
+
+/* ═══ HEADER ═══ */
+#hdr{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,rgba(5,8,20,.96),rgba(2,4,12,.88));border-bottom:1px solid rgba(0,229,255,.1);box-shadow:0 8px 32px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:12px;backdrop-filter:blur(12px);}
+#hdr::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--purple),transparent);opacity:.6;}
+.hdr-logo{font-family:var(--font-d);font-size:13px;font-weight:900;letter-spacing:3px;color:#fff;padding-left:12px;position:relative;}
+.hdr-logo::before{content:'';position:absolute;left:0;top:2px;width:5px;height:22px;background:linear-gradient(180deg,var(--cyan),var(--purple));box-shadow:0 0 14px var(--cyan);}
+.hdr-logo small{display:block;font-size:8px;letter-spacing:4px;color:var(--cyan);margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.hdr-badge{font-family:var(--font-m);font-size:11px;padding:5px 10px;border-radius:4px;display:flex;align-items:center;gap:5px;}
+.hdr-lv{border:1px solid var(--border-c);background:var(--cyan-dim);color:var(--cyan);}
+.hdr-coins{border:1px solid var(--gold-dim);background:rgba(184,134,43,.1);color:var(--gold-bright);}
+.hdr-rank{border:1px solid var(--border-p);background:var(--purple-dim);color:#a78bfa;font-size:10px;letter-spacing:2px;}
+
+/* ═══ NAV ═══ */
+#nav{position:sticky;top:52px;z-index:99;background:linear-gradient(180deg,rgba(3,5,14,.9),rgba(2,3,10,.82));backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,229,255,.08);display:flex;gap:4px;padding:7px 10px;overflow-x:auto;}
+.nb{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:5px;border:1px solid transparent;background:transparent;color:var(--text2);font-family:var(--font-m);font-size:10px;letter-spacing:2px;cursor:pointer;transition:all .22s;white-space:nowrap;flex-shrink:0;}
+.nb:hover{border-color:rgba(0,229,255,.2);color:var(--text);background:rgba(0,229,255,.06);}
+.nb.on{border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.12);color:var(--cyan);box-shadow:0 0 18px rgba(0,229,255,.12);}
+.nb.on.warn{border-color:rgba(255,26,68,.3);background:rgba(255,26,68,.08);color:var(--red);}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red);display:none;}
+.nb.has-alert .nav-dot{display:block;}
+
+/* ═══ MAIN CONTENT ═══ */
+#main-content{position:relative;z-index:2;padding:14px;max-width:900px;margin:0 auto;padding-bottom:30px;}
+.sec{display:none;}
+.sec.on{display:block;animation:sec-in .4s cubic-bezier(.16,1,.3,1) both;}
+@keyframes sec-in{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+/* ═══ CARDS ═══ */
+.card{background:linear-gradient(145deg,rgba(6,10,24,.88),rgba(3,5,14,.7));border:1px solid rgba(0,229,255,.1);border-radius:10px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;animation:card-in .4s cubic-bezier(.16,1,.3,1) both;}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.05),transparent 30%,transparent 70%,rgba(0,229,255,.025));pointer-events:none;}
+@keyframes card-in{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+.card.p{border-color:rgba(124,58,237,.18);}
+.card.r{border-color:rgba(255,26,68,.2);}
+.card.g{border-color:rgba(184,134,43,.2);}
+.card-title{font-family:var(--font-m);font-size:10px;letter-spacing:3px;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.card-title.p{color:var(--purple);}
+.card-title.r{color:var(--red);}
+.card-title.g{color:var(--gold-bright);}
+
+/* ═══ STATUS / PROFILE ═══ */
+.p-header{display:flex;align-items:center;gap:16px;margin-bottom:16px;}
+.p-avatar{width:70px;height:70px;border-radius:14px;background:linear-gradient(145deg,#0d1830,#050810);border:1px solid var(--border-c);display:grid;place-items:center;flex-shrink:0;animation:avatar-breathe 5s ease-in-out infinite;box-shadow:0 0 20px rgba(0,229,255,.1);}
+@keyframes avatar-breathe{50%{box-shadow:0 0 30px rgba(0,229,255,.25);border-color:rgba(0,229,255,.3);}}
+.p-avatar-inner{width:34px;height:34px;background:linear-gradient(135deg,var(--cyan),#fff,var(--purple));clip-path:polygon(50% 0,61% 31%,94% 18%,72% 49%,100% 70%,64% 68%,50% 100%,36% 68%,0 70%,28% 49%,6% 18%,39% 31%);filter:drop-shadow(0 0 12px var(--cyan));}
+.p-info{flex:1;}
+.p-name{font-family:var(--font-d);font-size:20px;font-weight:900;letter-spacing:3px;color:#fff;}
+.p-title-el{font-family:var(--font-m);font-size:10px;letter-spacing:2px;color:var(--purple);margin-top:3px;}
+.p-class{font-family:var(--font-m);font-size:9px;letter-spacing:2px;color:var(--text2);margin-top:2px;}
+.p-lvl{font-family:var(--font-m);font-size:12px;color:var(--cyan);margin-top:4px;display:flex;align-items:center;gap:8px;}
+.rank-badge{font-family:var(--font-d);font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:2px;}
+.rank-E{background:rgba(100,100,100,.2);border:1px solid rgba(150,150,150,.3);color:#aaa;}
+.rank-D{background:rgba(100,149,237,.15);border:1px solid rgba(100,149,237,.3);color:#6495ed;}
+.rank-C{background:rgba(0,201,110,.12);border:1px solid rgba(0,201,110,.3);color:var(--green);}
+.rank-B{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);color:var(--cyan);}
+.rank-A{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);color:#a78bfa;}
+.rank-S{background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.35);color:#ffd700;}
+.rank-SS{background:rgba(255,165,0,.15);border:1px solid rgba(255,140,0,.4);color:#ff8c00;box-shadow:0 0 8px rgba(255,140,0,.2);}
+.rank-SSS{background:rgba(255,26,68,.15);border:1px solid rgba(255,26,68,.4);color:var(--red);box-shadow:0 0 10px rgba(255,26,68,.25);}
+.xp-section{margin:10px 0;}
+.xp-labels{display:flex;justify-content:space-between;font-family:var(--font-m);font-size:9px;color:var(--text2);letter-spacing:1px;margin-bottom:6px;}
+.xp-track{height:8px;border-radius:99px;background:rgba(0,0,0,.4);border:1px solid rgba(0,229,255,.08);}
+.xp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .95s cubic-bezier(.16,1,.3,1);box-shadow:0 0 10px rgba(0,229,255,.3);}
+.class-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.class-card{border:1px solid rgba(0,229,255,.12);border-radius:8px;padding:10px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(0,0,0,.2);}
+.class-card:hover{border-color:rgba(0,229,255,.3);transform:translateY(-2px);}
+.class-card.active{border-color:var(--cyan);background:rgba(0,229,255,.1);box-shadow:0 0 16px rgba(0,229,255,.15);}
+.class-card-name{font-family:var(--font-d);font-size:9px;letter-spacing:1px;color:#fff;margin-bottom:4px;}
+.class-card-sub{font-family:var(--font-m);font-size:8px;color:var(--text2);}
+
+/* ═══ STATS ═══ */
+.stats-grid{display:grid;gap:8px;}
+.stat-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(0,229,255,.07);border-radius:7px;background:rgba(0,0,0,.2);}
+.stat-lbl{font-family:var(--font-m);font-size:9px;letter-spacing:1px;color:var(--text2);width:90px;flex-shrink:0;}
+.stat-track{flex:1;height:4px;border-radius:99px;background:rgba(0,0,0,.4);}
+.stat-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.16,1,.3,1);}
+.stat-fill.c{background:linear-gradient(90deg,var(--cyan),#0090bb);}
+.stat-fill.p{background:linear-gradient(90deg,var(--purple),#4c1d95);}
+.stat-fill.g{background:linear-gradient(90deg,var(--gold-bright),#7a5218);}
+.stat-fill.r{background:linear-gradient(90deg,var(--red),#7f0a20);}
+.stat-val{font-family:var(--font-m);font-size:11px;width:30px;text-align:right;flex-shrink:0;}
+.stat-val.c{color:var(--cyan);}
+.stat-val.p{color:#a78bfa;}
+.stat-val.g{color:var(--gold-bright);}
+.stat-val.r{color:var(--red);}
+
+/* ═══ QUESTS ═══ */
+.quest-cat{font-family:var(--font-m);font-size:9px;letter-spacing:4px;color:var(--cyan);padding:8px 0 4px;border-bottom:1px solid rgba(0,229,255,.1);margin-bottom:10px;}
+.quest-cat.var{color:var(--purple);}
+.q-item{border:1px solid rgba(0,229,255,.1);border-radius:8px;padding:14px;margin-bottom:8px;position:relative;background:linear-gradient(145deg,rgba(0,0,0,.35),rgba(255,255,255,.015));transition:all .25s;}
+.q-item.done{opacity:.5;background:rgba(0,201,110,.05);border-color:rgba(0,201,110,.15);}
+.q-item.fixed{border-left:3px solid var(--cyan);}
+.q-item.variable{border-left:3px solid var(--purple);}
+.q-item:hover:not(.done){transform:translateY(-2px);border-color:rgba(0,229,255,.25);}
+.q-name{font-family:var(--font-d);font-size:11px;letter-spacing:2px;color:#fff;margin-bottom:4px;}
+.q-desc{font-family:var(--font-b);font-size:11px;color:var(--text2);line-height:1.45;margin-bottom:8px;}
+.q-stats{font-family:var(--font-m);font-size:9px;color:var(--text2);margin-bottom:6px;letter-spacing:1px;}
+.q-stats span{color:var(--cyan);}
+.q-rewards{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.qr{font-family:var(--font-m);font-size:9px;padding:2px 7px;border-radius:3px;letter-spacing:1px;}
+.qr.x{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);color:#a78bfa;}
+.qr.co{background:rgba(184,134,43,.12);border:1px solid rgba(184,134,43,.25);color:var(--gold-bright);}
+.qr.st{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.2);color:var(--cyan);}
+.q-done-badge{font-family:var(--font-m);font-size:10px;letter-spacing:2px;color:var(--green);}
+.cta-btn{font-family:var(--font-m);font-size:10px;letter-spacing:2px;padding:8px 16px;border:1px solid var(--cyan);background:rgba(0,229,255,.08);color:var(--cyan);cursor:pointer;border-radius:4px;transition:all .2s;}
+.cta-btn:hover{background:rgba(0,229,255,.18);box-shadow:0 0 18px rgba(0,229,255,.25);}
+.cta-btn.r{border-color:var(--red);background:rgba(255,26,68,.08);color:var(--red);}
+.cta-btn.r:hover{background:rgba(255,26,68,.18);}
+.cta-btn.p{border-color:var(--purple);background:rgba(124,58,237,.08);color:#a78bfa;}
+.progress-daily{background:rgba(0,0,0,.3);border-radius:6px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.progress-bar-wrap{flex:1;}
+.progress-bar{height:3px;background:rgba(0,0,0,.4);border-radius:99px;margin-top:4px;}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .8s cubic-bezier(.16,1,.3,1);}
+.progress-txt{font-family:var(--font-m);font-size:9px;color:var(--text2);letter-spacing:1px;}
+.progress-pct{font-family:var(--font-d);font-size:14px;color:var(--cyan);font-weight:700;min-width:36px;text-align:right;}
+
+/* ═══ STREAK ═══ */
+.streak-card{background:linear-gradient(145deg,rgba(6,10,24,.88),rgba(3,5,14,.7));border:1px solid var(--gold-dim);border-radius:10px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;}
+.streak-fire{width:50px;height:50px;flex-shrink:0;position:relative;filter:drop-shadow(0 0 14px var(--gold));}
+.streak-fire::before{content:'';position:absolute;inset:5px;background:linear-gradient(180deg,#d1a052,#6a3d10);clip-path:polygon(50% 0,73% 29%,70% 47%,91% 71%,62% 100%,39% 100%,10% 72%,31% 48%,28% 27%);animation:flame .8s ease-in-out infinite alternate;}
+.streak-fire::after{content:'';position:absolute;inset:15px;background:linear-gradient(180deg,#ffe5a0,#b8862b);clip-path:polygon(50% 0,73% 29%,70% 47%,91% 71%,62% 100%,39% 100%,10% 72%,31% 48%,28% 27%);animation:flame .8s .2s ease-in-out infinite alternate;}
+@keyframes flame{to{transform:scale(1.06) translateY(-3px);}}
+.streak-info{flex:1;}
+.streak-num{font-family:var(--font-d);font-size:28px;font-weight:900;color:var(--gold-bright);}
+.streak-lbl{font-family:var(--font-m);font-size:9px;letter-spacing:3px;color:var(--text2);margin-bottom:4px;}
+.streak-bonus{font-family:var(--font-m);font-size:10px;color:var(--gold-bright);}
+.streak-milestones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.streak-milestone{font-family:var(--font-m);font-size:9px;padding:4px 8px;border-radius:3px;letter-spacing:1px;}
+.streak-milestone.done{background:rgba(184,134,43,.2);border:1px solid rgba(184,134,43,.3);color:var(--gold-bright);}
+.streak-milestone.pending{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);color:var(--text2);}
+
+/* ═══ BOSSES ═══ */
+.boss-card{background:linear-gradient(145deg,rgba(10,2,4,.92),rgba(5,0,2,.7));border:1px solid rgba(255,26,68,.18);border-radius:10px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;animation:card-in .4s both;}
+.boss-card.defeated{opacity:.45;border-color:rgba(255,255,255,.08);}
+.boss-card.enraged{border-color:rgba(255,26,68,.5);animation:card-in .4s both,boss-pulse 2s ease-in-out infinite;}
+@keyframes boss-pulse{50%{box-shadow:0 0 30px rgba(255,26,68,.25);}}
+.boss-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.boss-icon{width:44px;height:44px;border-radius:8px;background:rgba(255,26,68,.1);border:1px solid rgba(255,26,68,.25);display:grid;place-items:center;color:var(--red);flex-shrink:0;font-size:22px;}
+.boss-info{flex:1;}
+.boss-name{font-family:var(--font-d);font-size:13px;letter-spacing:2px;color:#fff;margin-bottom:3px;}
+.boss-sub{font-family:var(--font-m);font-size:9px;color:var(--red);letter-spacing:2px;}
+.boss-diff{font-family:var(--font-m);font-size:9px;color:var(--text2);margin-top:2px;}
+.boss-story{font-family:var(--font-b);font-size:11px;color:var(--text2);line-height:1.55;margin-bottom:10px;border-left:2px solid rgba(255,26,68,.3);padding-left:10px;}
+.boss-weakness{font-family:var(--font-m);font-size:9px;color:var(--red);letter-spacing:1px;margin-bottom:8px;}
+.boss-hp-labels{display:flex;justify-content:space-between;font-family:var(--font-m);font-size:9px;color:var(--text2);letter-spacing:1px;margin-bottom:5px;}
+.boss-hp-track{height:8px;border-radius:99px;background:rgba(0,0,0,.5);border:1px solid rgba(255,26,68,.15);}
+.boss-hp-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff6b35);transition:width .8s cubic-bezier(.16,1,.3,1);box-shadow:0 0 10px rgba(255,26,68,.3);}
+.boss-reward-line{font-family:var(--font-m);font-size:9px;color:var(--gold-bright);letter-spacing:1px;margin-top:8px;}
+.boss-enrage-warning{background:rgba(255,26,68,.1);border:1px solid rgba(255,26,68,.3);border-radius:4px;padding:6px 10px;font-family:var(--font-m);font-size:9px;color:var(--red);letter-spacing:2px;margin-top:6px;}
+.boss-defeated-badge{font-family:var(--font-m);font-size:10px;color:var(--green);letter-spacing:2px;margin-top:8px;}
+.boss-cond{font-family:var(--font-m);font-size:9px;color:var(--text2);margin-top:6px;letter-spacing:1px;}
+
+/* ═══ SHOP ═══ */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;}
+.shop-item{background:linear-gradient(145deg,rgba(6,10,24,.88),rgba(3,5,14,.7));border:1px solid rgba(0,229,255,.1);border-radius:10px;padding:14px;position:relative;overflow:hidden;transition:all .25s;}
+.shop-item:hover:not(.owned){transform:translateY(-3px);border-color:rgba(0,229,255,.3);box-shadow:0 8px 30px rgba(0,0,0,.3),0 0 20px rgba(0,229,255,.1);}
+.shop-item.owned{opacity:.5;}
+.shop-item.rare{border-color:rgba(124,58,237,.25);}
+.shop-item.rare:hover:not(.owned){border-color:rgba(124,58,237,.5);}
+.s-cat{font-family:var(--font-m);font-size:8px;letter-spacing:3px;color:var(--text2);margin-bottom:6px;}
+.s-name{font-family:var(--font-d);font-size:11px;letter-spacing:1px;color:#fff;margin-bottom:5px;}
+.s-desc{font-family:var(--font-b);font-size:11px;color:var(--text2);line-height:1.4;margin-bottom:10px;}
+.s-price{font-family:var(--font-m);font-size:11px;color:var(--gold-bright);margin-bottom:8px;}
+.buy-btn{font-family:var(--font-m);font-size:9px;letter-spacing:2px;padding:7px 12px;border:1px solid var(--gold-dim);background:rgba(184,134,43,.08);color:var(--gold-bright);cursor:pointer;border-radius:4px;transition:all .2s;width:100%;}
+.buy-btn:hover{background:rgba(184,134,43,.2);box-shadow:0 0 14px rgba(184,134,43,.2);}
+.owned-lbl{font-family:var(--font-m);font-size:9px;letter-spacing:2px;color:var(--green);}
+
+/* ═══ MALUS SYSTEM ═══ */
+.malus-card{background:linear-gradient(145deg,rgba(10,2,4,.92),rgba(5,0,2,.7));border:1px solid rgba(255,26,68,.25);border-radius:10px;padding:16px;margin-bottom:12px;}
+.malus-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,26,68,.08);}
+.malus-row:last-child{border-bottom:none;}
+.malus-day{font-family:var(--font-d);font-size:18px;font-weight:700;color:var(--red);width:30px;flex-shrink:0;}
+.malus-txt{flex:1;}
+.malus-name{font-family:var(--font-m);font-size:10px;color:#fff;margin-bottom:2px;}
+.malus-desc{font-family:var(--font-m);font-size:9px;color:var(--text2);}
+.malus-penalty{font-family:var(--font-m);font-size:10px;color:var(--red);}
+
+/* ═══ LOG ═══ */
+.log-item{font-family:var(--font-m);font-size:11px;padding:6px 8px;border-radius:4px;margin-bottom:4px;display:flex;gap:10px;border-left:2px solid rgba(0,229,255,.2);}
+.log-item.rew{border-left-color:rgba(184,134,43,.4);}
+.log-item.lvl{border-left-color:rgba(124,58,237,.4);}
+.log-item.warn{border-left-color:rgba(255,26,68,.4);}
+.log-item.sys{border-left-color:rgba(0,229,255,.3);}
+.log-t{color:var(--text2);flex-shrink:0;font-size:10px;}
+
+/* ═══ BUFFS ═══ */
+.buff-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.buff-pill{font-family:var(--font-m);font-size:9px;letter-spacing:2px;padding:5px 10px;border-radius:4px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.08);color:var(--cyan);display:flex;align-items:center;gap:6px;}
+.buff-pill.off{opacity:.3;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.02);color:var(--text2);}
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state{border:1px dashed rgba(0,229,255,.15);border-radius:10px;padding:20px;text-align:center;color:var(--text2);font-family:var(--font-m);font-size:11px;letter-spacing:1px;background:rgba(0,229,255,.02);}
+
+/* ═══ DIVIDER ═══ */
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.15),transparent);margin:12px 0;}
+
+/* ═══ SYSTEM SHAKE ═══ */
+.system-shake{animation:system-shake .4s cubic-bezier(.36,.07,.19,.97) both;}
+@keyframes system-shake{10%,90%{transform:translate3d(-1px,0,0);}20%,80%{transform:translate3d(2px,0,0);}30%,50%,70%{transform:translate3d(-4px,0,0);}40%,60%{transform:translate3d(4px,0,0);}}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:600px){
+  .class-grid{grid-template-columns:1fr 1fr;}
+  .shop-grid{grid-template-columns:1fr 1fr;}
+  .modal-actions{flex-direction:column-reverse;}
+  .modal-confirm,.modal-cancel{width:100%;}
+  .sal{padding:12px;}
+  .ncard{max-width:calc(100vw - 24px);}
+}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot">
+  <canvas id="boot-canvas"></canvas>
+  <div id="boot-content">
+    <div class="boot-logo" id="bl"><span>SYSTEM</span>SHADOW PROTOCOL v3.0</div>
+    <div id="boot-lines"></div>
+    <div class="boot-bar-wrap" id="bbw" style="opacity:0;">
+      <div class="boot-bar-label"><span id="bstat" class="boot-status">INITIALIZING...</span><span id="boot-pct">0%</span></div>
+      <div class="boot-bar"><div class="boot-bar-fill" id="bbf"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INTRO (first launch) -->
+<div id="intro-screen" style="display:none;">
+  <canvas id="intro-canvas"></canvas>
+  <div class="intro-content" id="intro-main">
+    <div class="intro-question">
+      <small>SHADOW SYSTEM DETECTED</small>
+      Are you ready to become stronger<br>than your weakest excuse?
+    </div>
+    <div class="intro-btns">
+      <button class="intro-btn intro-btn-yes" onclick="introAccept()">ARISE</button>
+      <button class="intro-btn intro-btn-no" onclick="introDecline()">NOT YET</button>
+    </div>
+  </div>
+  <div class="intro-init" id="intro-init">
+    <div class="intro-init-logo"><b>SYSTEM</b>SHADOW PROTOCOL</div>
+    <div id="intro-init-lines"></div>
+    <div class="intro-final" id="intro-final">
+      <div class="intro-final-txt">ARISE</div>
+    </div>
+  </div>
+</div>
+
+<!-- SYSTEM ALERT -->
+<div id="sys-alert">
+  <div class="sal" id="sal-el">
+    <div class="sal-icon" id="sal-icon"></div>
+    <div class="sal-body">
+      <div class="sal-tag" id="sal-tag">SYSTEM</div>
+      <div class="sal-msg" id="sal-msg"></div>
+      <div class="sal-sub" id="sal-sub"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF STACK -->
+<div id="notif-stack"></div>
+
+<!-- LEVEL UP SCREEN -->
+<div id="lu-screen">
+  <canvas id="lu-canvas"></canvas>
+  <div class="lu-inner">
+    <div class="lu-tag">SYSTEM UPGRADE</div>
+    <div class="lu-title">LEVEL UP</div>
+    <div class="lu-num" id="lu-num">1</div>
+    <div class="lu-sub">HUNTER LEVEL <span id="lu-lv-txt">1</span></div>
+    <div class="lu-phrase" id="lu-phrase"></div>
+    <div class="lu-new-title" id="lu-rank"></div>
+    <button class="lu-close" onclick="closeLU()">CONTINUE</button>
+  </div>
+</div>
+
+<!-- MILESTONE SCREEN (lvl 10/25/50/75/100) -->
+<div id="milestone-screen">
+  <canvas id="milestone-canvas"></canvas>
+  <div class="milestone-inner">
+    <div class="milestone-kicker" id="ms-kicker">MILESTONE UNLOCKED</div>
+    <div class="milestone-title milestone-glitch" id="ms-title" data-text=""></div>
+    <div class="milestone-sub" id="ms-sub"></div>
+    <button class="milestone-close" onclick="closeMilestone()">SYSTEM ACKNOWLEDGED</button>
+  </div>
+</div>
+
+<!-- BOSS DEFEATED SCREEN -->
+<div id="boss-screen">
+  <canvas id="boss-canvas"></canvas>
+  <div class="boss-def-inner">
+    <div class="boss-def-tag">ENEMY NEUTRALIZED</div>
+    <div class="boss-def-title">BOSS DEFEATED</div>
+    <div class="boss-def-name" id="boss-def-name"></div>
+    <div class="boss-def-rewards" id="boss-def-rewards"></div>
+    <button class="boss-def-close" onclick="closeBossScreen()">CONTINUE</button>
+  </div>
+</div>
+
+<!-- MISSION FAILED SCREEN -->
+<div id="failed-screen">
+  <canvas id="failed-canvas"></canvas>
+  <div class="failed-inner">
+    <div class="failed-tag">SYSTEM WARNING</div>
+    <div class="failed-title">MISSION FAILED</div>
+    <div class="failed-sub" id="failed-sub">The Hunter has been absent.<br>The System has taken note.</div>
+    <div class="failed-penalty" id="failed-penalty"></div>
+    <button class="failed-close" onclick="closeFailed()">ACKNOWLEDGE &amp; ARISE</button>
+  </div>
+</div>
+
+<!-- SYSTEM MESSAGE OVERLAY -->
+<div id="sys-msg-overlay">
+  <div class="sys-msg-panel" id="sys-msg-panel">
+    <div class="sys-msg-tag">SYSTEM MESSAGE</div>
+    <div class="sys-msg-text" id="sys-msg-text"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="sys-modal">
+  <div class="modal-panel">
+    <div class="modal-kicker" id="modal-kicker">SYSTEM</div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="modal-cancel" onclick="closeModal()">CANCEL</button>
+      <button class="modal-confirm" id="modal-confirm">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <canvas id="main-canvas"></canvas>
+  <div style="position:relative;z-index:2;">
+    <div id="hdr">
+      <div class="hdr-logo">SYSTEM<small>SHADOW PROTOCOL</small></div>
+      <div class="hdr-right">
+        <div class="hdr-badge hdr-rank" id="h-rank">E-RANK</div>
+        <div class="hdr-badge hdr-lv">LV <span id="h-lv">1</span></div>
+        <div class="hdr-badge hdr-coins"><span id="h-coins">0</span></div>
+      </div>
+    </div>
+    <div id="nav">
+      <button class="nb on" onclick="navTo('status',this)">STATUS</button>
+      <button class="nb" onclick="navTo('quests',this)">QUESTS</button>
+      <button class="nb" onclick="navTo('bosses',this)">BOSSES</button>
+      <button class="nb" onclick="navTo('shop',this)">SHOP</button>
+      <button class="nb" onclick="navTo('stats',this)">STATS</button>
+      <button class="nb" onclick="navTo('log',this)">LOG</button>
+    </div>
+    <div id="main-content">
+      <div class="sec on" id="sec-status"></div>
+      <div class="sec" id="sec-quests"></div>
+      <div class="sec" id="sec-bosses"></div>
+      <div class="sec" id="sec-shop"></div>
+      <div class="sec" id="sec-stats"></div>
+      <div class="sec" id="sec-log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   AUDIO ENGINE — Solo Leveling inspired tones (no copy)
+═══════════════════════════════════════════════════════════ */
+const AC=window.AudioContext||window.webkitAudioContext;
+let audioCtx=null;
+function getAC(){if(!audioCtx)audioCtx=new AC();return audioCtx;}
+
+function playTone(type){
+  try{
+    const ac=getAC();
+    const master=ac.createGain();master.gain.setValueAtTime(.18,ac.currentTime);master.connect(ac.destination);
+    if(type==='quest'){
+      // Rising tri-tone: quest complete
+      [440,554,659].forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,ac.currentTime+i*.12);
+        g.gain.setValueAtTime(0,ac.currentTime+i*.12);g.gain.linearRampToValueAtTime(.3,ac.currentTime+i*.12+.04);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.12+.5);
+        o.connect(g);g.connect(master);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.5);
+      });
+    } else if(type==='levelup'){
+      // Powerful ascending + reverb-like trail
+      const freqs=[262,330,392,523,659,784];
+      freqs.forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
+        o.frequency.setValueAtTime(f,ac.currentTime+i*.1);g.gain.setValueAtTime(0,ac.currentTime+i*.1);
+        g.gain.linearRampToValueAtTime(.35,ac.currentTime+i*.1+.06);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.1+.9);
+        o.connect(g);g.connect(master);o.start(ac.currentTime+i*.1);o.stop(ac.currentTime+i*.1+1.2);
+      });
+      const noise=ac.createOscillator(),ng=ac.createGain();noise.type='sawtooth';noise.frequency.setValueAtTime(100,ac.currentTime);
+      ng.gain.setValueAtTime(.08,ac.currentTime);ng.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.5);
+      noise.connect(ng);ng.connect(master);noise.start();noise.stop(ac.currentTime+1.5);
+    } else if(type==='boss'){
+      // Low ominous pulse
+      const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';
+      o.frequency.setValueAtTime(55,ac.currentTime);o.frequency.linearRampToValueAtTime(35,ac.currentTime+1);
+      g.gain.setValueAtTime(.5,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.8);
+      o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+1.8);
+      setTimeout(()=>{try{
+        const ac2=getAC(),o2=ac2.createOscillator(),g2=ac2.createGain(),m2=ac2.createGain();m2.gain.setValueAtTime(.18,ac2.currentTime);m2.connect(ac2.destination);
+        o2.type='square';o2.frequency.setValueAtTime(110,ac2.currentTime);
+        g2.gain.setValueAtTime(.4,ac2.currentTime);g2.gain.exponentialRampToValueAtTime(.001,ac2.currentTime+1);
+        o2.connect(g2);g2.connect(m2);o2.start();o2.stop(ac2.currentTime+1);
+      }catch(_){}},400);
+    } else if(type==='shop'){
+      [880,1108].forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,ac.currentTime+i*.08);
+        g.gain.setValueAtTime(0,ac.currentTime+i*.08);g.gain.linearRampToValueAtTime(.2,ac.currentTime+i*.08+.03);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.08+.3);
+        o.connect(g);g.connect(master);o.start(ac.currentTime+i*.08);o.stop(ac.currentTime+i*.08+.3);
+      });
+    } else if(type==='alert'){
+      const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(200,ac.currentTime);o.frequency.linearRampToValueAtTime(150,ac.currentTime+.3);
+      g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);
+      o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+.5);
+    } else if(type==='newquest'){
+      const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(330,ac.currentTime);o.frequency.linearRampToValueAtTime(440,ac.currentTime+.15);
+      g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.2,ac.currentTime+.04);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.4);
+      o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+.4);
+    } else if(type==='system'){
+      // Subtle holographic chime
+      [528,660].forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,ac.currentTime+i*.18);
+        g.gain.setValueAtTime(0,ac.currentTime+i*.18);g.gain.linearRampToValueAtTime(.12,ac.currentTime+i*.18+.04);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.18+.8);
+        o.connect(g);g.connect(master);o.start(ac.currentTime+i*.18);o.stop(ac.currentTime+i*.18+.8);
+      });
+    } else if(type==='milestone'){
+      // Epic low rumble + high shine
+      const freqs=[110,220,440,880,1320];
+      freqs.forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();o.type=i<2?'sawtooth':'sine';
+        o.frequency.setValueAtTime(f,ac.currentTime+i*.06);
+        g.gain.setValueAtTime(0,ac.currentTime+i*.06);g.gain.linearRampToValueAtTime(.28,ac.currentTime+i*.06+.08);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.06+1.5);
+        o.connect(g);g.connect(master);o.start(ac.currentTime+i*.06);o.stop(ac.currentTime+i*.06+2);
+      });
+    } else if(type==='failed'){
+      const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';
+      o.frequency.setValueAtTime(220,ac.currentTime);o.frequency.linearRampToValueAtTime(80,ac.currentTime+1.5);
+      g.gain.setValueAtTime(.45,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+2);
+      o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+2);
+    } else if(type==='streak'){
+      [440,550,660,880].forEach((f,i)=>{
+        const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,ac.currentTime+i*.08);
+        g.gain.setValueAtTime(0,ac.currentTime+i*.08);g.gain.linearRampToValueAtTime(.22,ac.currentTime+i*.08+.04);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.08+.6);
+        o.connect(g);g.connect(master);o.start(ac.currentTime+i*.08);o.stop(ac.currentTime+i*.08+.6);
+      });
+    }
+  }catch(_){}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DATA — FIXED DAILY QUESTS
+═══════════════════════════════════════════════════════════ */
+const FIXED_QUESTS=[
+  {id:'f1',name:'SE LEVER À 5H00',desc:'Se lever à 5h00. Pas à 5h01. Pas de snooze. Le SYSTEM observe à la seconde près.',xp:100,coins:25,sks:['discipline','endurance'],sav:1,type:'fixed'},
+  {id:'f2',name:'2 LITRES D\'EAU',desc:'Boire au moins 2L d\'eau dans la journée. Hydrate le corps du Hunter.',xp:60,coins:15,sks:['endurance'],sav:1,type:'fixed'},
+  {id:'f3',name:'ENTRAINEMENT',desc:'30 min minimum — calisthenics, musculation ou sport. Dépasse tes limites.',xp:150,coins:40,sks:['strength','endurance','combat'],sav:2,type:'fixed'},
+  {id:'f4',name:'LECTURE',desc:'20 min de lecture minimum. Un livre physique ou audio. Nourris l\'esprit.',xp:90,coins:22,sks:['intelligence','memory'],sav:1,type:'fixed'},
+  {id:'f5',name:'MEMOIRE',desc:'Exercice de mémoire : flashcards, loci method, ou mémorisation active — 15 min.',xp:80,coins:20,sks:['memory','intelligence'],sav:1,type:'fixed'},
+  {id:'f6',name:'MENTALISME / OBSERVATION',desc:'Observer son environnement avec intention. Lire les micro-expressions. Entraîner le regard.',xp:90,coins:22,sks:['mentalisme','observation'],sav:1,type:'fixed'},
+  {id:'f7',name:'SOCIALISATION',desc:'Une conversation réelle, substantielle. Initiée par le Hunter. Zéro zone de confort.',xp:100,coins:25,sks:['charisme','social'],sav:1,type:'fixed'},
+  {id:'f8',name:'DESSIN',desc:'20 min de dessin. Pratique libre ou exercice structuré. Main — papier — intention.',xp:80,coins:20,sks:['creativite'],sav:1,type:'fixed'},
+  {id:'f9',name:'ETUDIER LE RUSSE',desc:'20 min minimum de russe. Répétition espacée, grammaire ou immersion audio.',xp:100,coins:25,sks:['langues','intelligence'],sav:1,type:'fixed'},
+  {id:'f10',name:'ETUDIER LE JAPONAIS',desc:'20 min minimum de japonais. Kana, kanji, ou conversation. Chaque jour compte.',xp:100,coins:25,sks:['langues','intelligence'],sav:1,type:'fixed'},
+  {id:'f11',name:'ETUDIER LE CORÉEN',desc:'20 min minimum de coréen. Hangeul, vocabulaire ou structure de phrase.',xp:100,coins:25,sks:['langues','intelligence'],sav:1,type:'fixed'},
+  {id:'f12',name:'DORMIR SUFFISAMMENT',desc:'7h à 9h de sommeil. La récupération est une quête, pas une faiblesse.',xp:80,coins:20,sks:['endurance','discipline'],sav:1,type:'fixed'},
+];
+
+/* ═══ VARIABLE QUESTS POOL ═══ */
+const VAR_QUEST_POOL=[
+  {id:'v1',name:'CARDIO',desc:'30 min de cardio intense : running, corde à sauter, vélo, natation.',xp:130,coins:32,sks:['endurance','cardio'],sav:2,type:'variable'},
+  {id:'v2',name:'ETIREMENTS',desc:'20 min de stretching complet. Chaque muscle, chaque articulation.',xp:70,coins:18,sks:['souplesse'],sav:2,type:'variable'},
+  {id:'v3',name:'BOXE',desc:'30 min de shadow boxing ou session sur sac. Frappes précises.',xp:140,coins:35,sks:['combat','strength','endurance'],sav:2,type:'variable'},
+  {id:'v4',name:'TAEKWONDO',desc:'Session de kicks et travail de jambes. Vitesse et technique.',xp:140,coins:35,sks:['combat','souplesse'],sav:2,type:'variable'},
+  {id:'v5',name:'MEDITATION',desc:'15 min de méditation pleine conscience. Aucune distraction. Mental only.',xp:90,coins:22,sks:['discipline','mentalisme'],sav:1,type:'variable'},
+  {id:'v6',name:'NETTOYAGE',desc:'Nettoyer son espace en profondeur. L\'ordre extérieur crée l\'ordre intérieur.',xp:60,coins:15,sks:['discipline'],sav:1,type:'variable'},
+  {id:'v7',name:'ORGANISATION',desc:'Planifier la semaine ou réviser le système de productivité. 20 min minimum.',xp:80,coins:20,sks:['discipline','intelligence'],sav:1,type:'variable'},
+  {id:'v8',name:'CREATIVITE',desc:'Projet créatif libre : musique, écriture, art. 30 min, zéro jugement.',xp:100,coins:25,sks:['creativite'],sav:2,type:'variable'},
+  {id:'v9',name:'LOGIQUE',desc:'Puzzle, échecs, problème de maths ou jeu de déduction — 20 min.',xp:90,coins:22,sks:['intelligence'],sav:2,type:'variable'},
+  {id:'v10',name:'DOCUMENTAIRE',desc:'Regarder un documentaire enrichissant. Prendre des notes.',xp:70,coins:18,sks:['intelligence'],sav:1,type:'variable'},
+  {id:'v11',name:'JOURNAL',desc:'Écrire 10 min minimum dans son journal. Bilan, objectifs, réflexions.',xp:80,coins:20,sks:['discipline','mentalisme'],sav:1,type:'variable'},
+  {id:'v12',name:'DEFI CHARISME',desc:'Prendre la parole en public, raconter une histoire ou faire rire quelqu\'un.',xp:120,coins:30,sks:['charisme','social'],sav:2,type:'variable'},
+  {id:'v13',name:'DEFI CONFIANCE',desc:'Faire quelque chose qui fait peur. Une action, une conversation, un acte.',xp:130,coins:32,sks:['confiance','charisme'],sav:2,type:'variable'},
+  {id:'v14',name:'DEFI DISCIPLINE',desc:'Résister à une tentation identifiée. Tenir une règle personnelle stricte.',xp:110,coins:28,sks:['discipline','confiance'],sav:2,type:'variable'},
+  {id:'v15',name:'REVISIONS',desc:'Revoir les notes de la semaine ou préparer un examen/objectif futur.',xp:100,coins:25,sks:['intelligence','memory'],sav:1,type:'variable'},
+  {id:'v16',name:'COLD TRAINING',desc:'Douche froide complète. Minimum 2 minutes. Résister à l\'inconfort.',xp:100,coins:25,sks:['discipline','endurance'],sav:2,type:'variable'},
+  {id:'v17',name:'NETWORKING',desc:'Contacter une personne inspirante ou rejoindre une communauté pertinente.',xp:110,coins:28,sks:['social','charisme'],sav:1,type:'variable'},
+  {id:'v18',name:'ANALYSE DE SOI',desc:'Identifier 3 faiblesses et créer un plan d\'action concret. 20 min.',xp:90,coins:22,sks:['intelligence','discipline'],sav:1,type:'variable'},
+];
+
+/* ═══ BOSS DEFINITIONS ═══ */
+const BOSS_DEFS=[
+  {id:'b1',name:'LA PROCRASTINATION',sub:'Ennemi de l\'Avenir — Rang Ombre I',difficulty:'DIFFICILE',story:'Elle vit dans les "plus tard" et les "demain". Elle se nourrit de ta peur du début. Chaque quête incomplète l\'engraisse.',weakness:'L\'action immédiate. Les micro-tâches. L\'horloge en vue.',condition:'Compléter 50 quêtes fixes.',em:'time',mhp:2000,rx:300,rc:60,rst:'discipline',rsa:6,rwd:'300 XP + Discipline +6 + Titre [ IRON WILL ]'},
+  {id:'b2',name:'LA PARESSE',sub:'Désir de Stagnation — Rang Ombre II',difficulty:'TRES DIFFICILE',story:'Elle est confortable, chaude et silencieuse. Elle te murmure que tu mérites du repos. Mais chaque heure avec elle te coûte une version de toi.',weakness:'Le mouvement physique. Se lever. Commencer sans réfléchir.',condition:'7 jours de streak actif.',em:'sleep',mhp:2800,rx:450,rc:90,rst:'endurance',rsa:8,rwd:'450 XP + Endurance +8'},
+  {id:'b3',name:'LES RESEAUX SOCIAUX',sub:'Drain d\'Attention — Rang Ombre III',difficulty:'EXTREME',story:'Il prend 5 minutes et vole 3 heures. Son arme est l\'illusion du contact social. La dopamine sans effort. La vie des autres à la place de la tienne.',weakness:'Désinstaller. Chronomètre. Téléphone dans une autre pièce.',condition:'Compléter 5 défis discipline.',em:'device',mhp:3500,rx:600,rc:120,rst:'discipline',rsa:10,rwd:'600 XP + Titre [ SHADOW KNIGHT ]'},
+  {id:'b4',name:'LA PEUR DE PARLER',sub:'Paralysie Sociale — Rang Ombre IV',difficulty:'EXTREME',story:'Il te gèle avant chaque opportunité. Il te fait relire ton message 10 fois sans l\'envoyer. Il te convainc que tu es inférieur avant de commencer.',weakness:'L\'action avant la pensée. La répétition. L\'exposition graduelle.',condition:'Compléter 10 quêtes de socialisation.',em:'social',mhp:3000,rx:500,rc:100,rst:'charisme',rsa:10,rwd:'500 XP + Charisme +10 + Titre [ THE UNSEEN ]'},
+  {id:'b5',name:'LE MANQUE DE DISCIPLINE',sub:'Chaos Intérieur — Rang Ombre V',difficulty:'LEGENDAIRE',story:'Ce n\'est pas un ennemi. C\'est l\'absence d\'un allié. La discipline n\'est pas une punition. C\'est la seule liberté réelle. Sans elle, tu es esclave de tes humeurs.',weakness:'Les systèmes. Les routines. La constance sans condition.',condition:'Atteindre le niveau 20.',em:'storm',mhp:5000,rx:800,rc:160,rst:'discipline',rsa:15,rwd:'800 XP + Titre [ SHADOW SOVEREIGN ]'},
+  {id:'b6',name:'LE MANQUE DE SOMMEIL',sub:'Corrosion Silencieuse — Rang Ombre II',difficulty:'DIFFICILE',story:'Il te vole ta récupération, ton intelligence et ta volonté. Tu crois être productif. Tu es en réalité diminué. Un Hunter sous-récupéré est un Hunter vulnérable.',weakness:'Horaire fixe. Écrans éteints à 22h. Rituel de nuit.',condition:'Compléter 10 quêtes de sommeil.',em:'moon',mhp:2200,rx:350,rc:70,rst:'endurance',rsa:7,rwd:'350 XP + Endurance +7'},
+  {id:'b7',name:'LA DESORGANISATION',sub:'Entropie Permanente — Rang Ombre III',difficulty:'TRES DIFFICILE',story:'Elle transforme ton énergie en friction. Elle te fait chercher pendant une heure ce qui devrait prendre 10 secondes. L\'espace chaotique crée l\'esprit chaotique.',weakness:'Un système simple. Une place pour chaque chose. Le nettoyage quotidien.',condition:'Compléter 8 quêtes d\'organisation ou de nettoyage.',em:'grid',mhp:2500,rx:400,rc:80,rst:'discipline',rsa:8,rwd:'400 XP + Discipline +8'},
+  {id:'b8',name:'L\'INERTIE',sub:'Stagnation Absolue — Rang Ombre SSS',difficulty:'ULTIME',story:'Le boss final de l\'existence. Il ne crie pas. Il ne menace pas. Il attend, patiemment, que tu arrêtes d\'agir. Chaque jour sans progrès est une victoire pour lui.',weakness:'Une quête à la fois. Un jour à la fois. Ne jamais t\'arrêter.',condition:'Atteindre le niveau 50.',em:'shield',mhp:10000,rx:2000,rc:400,rst:'discipline',rsa:25,rwd:'2000 XP + Titre [ SHADOW MONARCH ] + Rang SSS'}
+];
+
+/* ═══ SHOP ITEMS ═══ */
+const SHOP_ITEMS=[
+  // BUFFS
+  {id:'s1',name:'XP BOOST',desc:'Double XP pour les 5 prochaines quêtes complétées.',cat:'BUFF',price:80,type:'buff',bk:'xpBoost'},
+  {id:'s2',name:'STREAK FREEZE',desc:'Protège ta streak pour un jour manqué.',cat:'BUFF',price:120,type:'buff',bk:'streakFreeze'},
+  {id:'s3',name:'POTION DE STAT',desc:'+5 dans une statistique aléatoire.',cat:'BUFF',price:60,type:'action',ak:'stat_potion'},
+  {id:'s4',name:'RESET VARIABLE',desc:'Régénère les quêtes variables du jour.',cat:'BUFF',price:50,type:'action',ak:'refresh_vars'},
+  // TITRES (gagnés par effort, achetables uniquement si déjà mérités via la progression)
+  {id:'s5',name:'[ IRON WILL ]',desc:'Titre : L\'Acier de la Volonté. Symbole de persistance.',cat:'TITRE',price:100,type:'title',tv:'[ IRON WILL ]'},
+  {id:'s6',name:'[ SHADOW KNIGHT ]',desc:'Titre : Le Chevalier des Ombres.',cat:'TITRE',price:180,type:'title',tv:'[ SHADOW KNIGHT ]'},
+  {id:'s7',name:'[ THE UNSEEN ]',desc:'Titre : Celui qui observe sans être vu.',cat:'TITRE',price:200,type:'title',tv:'[ THE UNSEEN ]'},
+  {id:'s8',name:'[ DISCIPLINE ENGINE ]',desc:'Titre rare : La Machine de la Discipline.',cat:'TITRE',price:260,type:'title',tv:'[ DISCIPLINE ENGINE ]'},
+  // CADRES
+  {id:'s10',name:'CADRE HUNTER',desc:'Cadre doré autour de l\'avatar du Hunter.',cat:'CADRE',price:150,type:'cosmetic'},
+  {id:'s11',name:'CADRE SHADOW',desc:'Cadre violet sombre. Réservé aux élites.',cat:'CADRE',price:220,type:'cosmetic'},
+  {id:'s18',name:'CADRE CRIMSON',desc:'Cadre rouge sang. Pour ceux qui ont survécu.',cat:'CADRE',price:280,type:'cosmetic'},
+  // THEMES
+  {id:'s12',name:'THEME CRIMSON',desc:'Thème rouge sombre. Dangereux et tranchant.',cat:'THEME',price:200,type:'cosmetic'},
+  {id:'s13',name:'THEME SHADOW',desc:'Thème violet profond. Monarchique.',cat:'THEME',price:200,type:'cosmetic'},
+  {id:'s19',name:'THEME GOLD',desc:'Thème doré. Pour les vainqueurs de Boss.',cat:'THEME',price:320,type:'cosmetic'},
+  // ICONES
+  {id:'s14',name:'ICONE EPEE',desc:'Icône épée en acier. Remplace l\'étoile par défaut.',cat:'ICONE',price:80,type:'cosmetic'},
+  {id:'s20',name:'ICONE CRANE',desc:'Icône crâne. Pour les Hunters qui n\'ont pas peur.',cat:'ICONE',price:100,type:'cosmetic'},
+  {id:'s21',name:'ICONE COURONNE',desc:'Icône couronne dorée. Rang minimum requis : A.',cat:'ICONE',price:180,type:'cosmetic'},
+  // EFFETS
+  {id:'s15',name:'EFFET AURA CYAN',desc:'Aura bleue lumineuse autour du profil.',cat:'EFFET',price:160,type:'cosmetic'},
+  {id:'s22',name:'EFFET AURA SHADOW',desc:'Aura violette sombre. Présence intimidante.',cat:'EFFET',price:220,type:'cosmetic'},
+  // ANIMATIONS
+  {id:'s16',name:'ANIMATION LEVEL UP+',desc:'Cinématique de level up améliorée avec effets spéciaux.',cat:'ANIMATION',price:240,type:'cosmetic'},
+  {id:'s23',name:'ANIMATION BOSS EPIC',desc:'Écran de victoire boss avec explosion améliorée.',cat:'ANIMATION',price:300,type:'cosmetic'},
+  // SONS
+  {id:'s17',name:'SON ARISE',desc:'Son d\'éveil épique au démarrage du SYSTEM.',cat:'SON',price:120,type:'cosmetic'},
+  // ARRIERE-PLANS
+  {id:'s24',name:'BG DUNGEON',desc:'Arrière-plan donjon des ombres.',cat:'ARRIERE-PLAN',price:180,type:'cosmetic'},
+  {id:'s25',name:'BG VOID',desc:'Arrière-plan void : obscurité absolue parsemée d\'étoiles.',cat:'ARRIERE-PLAN',price:250,type:'cosmetic'},
+];
+
+/* ═══ SYSTEM MESSAGES ═══ */
+const SYS_MSGS=[
+  'It\'s you against you.',
+  'Welcome to the next stage. Your next opponent is yourself.',
+  'The weakest version of you died today.',
+  'Every completed quest makes you stronger.',
+  'Discipline creates power.',
+  'No one is coming to save you.',
+  'Stand up.',
+  'Keep moving.',
+  'You asked for strength. This is the price.',
+  'Pain is temporary. Progress is permanent.',
+  'One more quest.',
+  'One more level.',
+  'The System is watching.',
+  'Failure is data. Learn. Adapt. Continue.',
+  'A hunter never stops evolving.',
+  'Growth requires sacrifice.',
+  'Your future self is waiting.',
+  'Become the person your past self needed.',
+  'Small victories create legends.',
+  'Every day is another raid.',
+  'You are still below your potential.',
+  'Mission accepted.',
+  'Mission complete.',
+  'New objective received.',
+  'Shadow Monarch protocol initiated.',
+  'Hunter, do not stop now.',
+  'You survived. Now evolve.',
+  'The grind never ends.',
+  'Keep leveling.',
+  'Arise.',
+  'Every second of discipline compounds.',
+  'The System acknowledges your effort.',
+  'Weakness is a choice. So is strength.',
+  'You are not tired. You are untrained.',
+  'The strongest version of you exists. Reach for it.',
+  'Today\'s discipline is tomorrow\'s advantage.',
+];
+
+/* ═══ MILESTONES (lvl 10/25/50/75/100) ═══ */
+const MILESTONES={
+  10:{title:'WARRIOR AWAKENED',sub:'NOUVELLE CLASSE DEBLOQUEE : WARRIOR\nLE SYSTEM RECONNAIT TA FORCE\nHUNTER PROTOCOL TIER II',kicker:'NIVEAU 10 — PREMIERE EVOLUTION'},
+  20:{title:'ASSASSIN PROTOCOL',sub:'NOUVELLE CLASSE DEBLOQUEE : ASSASSIN\nVITESSE ET PRECISION ACTIVEES\nHUNTER PROTOCOL TIER III',kicker:'NIVEAU 20 — DEUXIEME EVOLUTION'},
+  35:{title:'STRATEGIST RISING',sub:'NOUVELLE CLASSE DEBLOQUEE : STRATEGIST\nINTELLIGENCE TACTIQUE EN LIGNE\nCHAQUE MOUVEMENT EST CALCULE',kicker:'NIVEAU 35 — TROISIEME EVOLUTION'},
+  50:{title:'SCHOLAR ASCENDED',sub:'NOUVELLE CLASSE DEBLOQUEE : SCHOLAR\nSAVOIR ILLIMITE. MEMOIRE FORGE\nTON ESPRIT EST UNE ARME',kicker:'NIVEAU 50 — QUATRIEME EVOLUTION'},
+  75:{title:'ELITE HUNTER PROTOCOL',sub:'NOUVELLE CLASSE DEBLOQUEE : ELITE HUNTER\nTU AS SURPASSE 97% DES HUNTERS\nUNE SEULE ETAPE RESTE',kicker:'NIVEAU 75 — CINQUIEME EVOLUTION'},
+  100:{title:'SHADOW MONARCH',sub:'CLASSE FINALE DEBLOQUEE : SHADOW MONARCH\nLE SYSTEM S\'INCLINE DEVANT TOI\nARISE — FORME ABSOLUE ATTEINTE',kicker:'NIVEAU 100 — SOVEREIGN ACHIEVED'},
+};
+
+/* ═══ CLASSES ═══ */
+// Classes débloquées par niveau — jamais par la boutique
+const CLASS_UNLOCK_LEVELS={
+  'NOVICE':0,
+  'ROOKIE HUNTER':1,
+  'WARRIOR':10,
+  'ASSASSIN':20,
+  'STRATEGIST':35,
+  'SCHOLAR':50,
+  'ELITE HUNTER':75,
+  'SHADOW MONARCH':100,
+};
+const CLASSES_DATA={
+  'NOVICE':       {name:'NOVICE',desc:'Le point de départ. Aucune spécialisation. Force dans la constance.',stats:{}},
+  'ROOKIE HUNTER':{name:'ROOKIE HUNTER',desc:'Première éveil. Le System te reconnaît comme Hunter en formation.',stats:{discipline:1.05}},
+  WARRIOR:        {name:'WARRIOR',desc:'Force brute. Bonus sur force, endurance et combat.',stats:{strength:1.2,endurance:1.2,combat:1.3,cardio:1.1}},
+  ASSASSIN:       {name:'ASSASSIN',desc:'Vitesse et précision. Bonus social, observation, charisme.',stats:{charisme:1.3,social:1.2,observation:1.2,confiance:1.1}},
+  STRATEGIST:     {name:'STRATEGIST',desc:'Maîtrise du plan. Bonus intelligence, discipline, organisation.',stats:{intelligence:1.3,discipline:1.2,memory:1.1}},
+  SCHOLAR:        {name:'SCHOLAR',desc:'Maîtrise du savoir. Bonus langues, lecture, mémoire.',stats:{langues:1.3,intelligence:1.2,memory:1.3}},
+  'ELITE HUNTER': {name:'ELITE HUNTER',desc:'L\'élite mondiale. Bonus massif sur toutes les statistiques.',stats:{discipline:1.2,intelligence:1.2,strength:1.2,endurance:1.2,charisme:1.15}},
+  'SHADOW MONARCH':{name:'SHADOW MONARCH',desc:'La voie suprême. Maîtrise absolue. Le System s\'incline.',stats:{discipline:1.35,intelligence:1.35,strength:1.35,endurance:1.35,charisme:1.3,langues:1.3}},
+};
+function getUnlockedClasses(level){
+  return Object.entries(CLASS_UNLOCK_LEVELS).filter(([,lvl])=>level>=lvl).map(([cls])=>cls);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════ */
+// Rang automatique basé sur le niveau — jamais choisissable manuellement
+const RANK_THRESHOLDS=[
+  {min:1,  rank:'E'},
+  {min:5,  rank:'E+'},
+  {min:10, rank:'D'},
+  {min:15, rank:'D+'},
+  {min:20, rank:'C'},
+  {min:28, rank:'C+'},
+  {min:35, rank:'B'},
+  {min:45, rank:'B+'},
+  {min:55, rank:'A'},
+  {min:68, rank:'A+'},
+  {min:75, rank:'S'},
+  {min:85, rank:'SS'},
+  {min:100,rank:'SSS'},
+];
+const RANK_TITLES=['[ THE AWAKENED ONE ]','[ SHADOW INITIATE ]','[ IRON WILL ]','[ RISING HUNTER ]','[ SHADOW DISCIPLE ]','[ DISCIPLINE FORGED ]','[ SHADOW KNIGHT ]','[ MENTAL WARRIOR ]','[ SHADOW SOVEREIGN ]','[ APEX HUNTER ]','[ LEGEND OF SHADOWS ]'];
+
+function getXPNeeded(lv){return Math.floor(500*Math.pow(1.30,lv-1));}
+function getRank(lv){
+  let rank='E';
+  for(const t of RANK_THRESHOLDS){if(lv>=t.min)rank=t.rank;}
+  return rank;
+}
+function getAutoTitle(lv){return RANK_TITLES[Math.min(Math.floor(lv/2),RANK_TITLES.length-1)];}
+function getVarCount(lv){
+  if(lv<5)return 1;
+  if(lv<10)return 2;
+  if(lv<20)return 3;
+  if(lv<35)return 4;
+  return 5;
+}
+
+const DEFAULT_STATE=()=>({
+  player:{
+    level:1,xp:0,coins:0,
+    customTitle:'',
+    class:'NOVICE',
+    owned:[],
+    buffs:{xpBoost:false,xpBoostCount:0,streakFreeze:false},
+    stats:{
+      // Physical
+      strength:1,endurance:1,combat:1,cardio:1,souplesse:1,
+      // Mental
+      discipline:1,intelligence:1,memory:1,confiance:1,mentalisme:1,observation:1,
+      // Social
+      charisme:1,social:1,
+      // Creative
+      creativite:1,
+      // Skills
+      langues:1,
+    }
+  },
+  streak:{count:0,lastDay:'',decayWarned:false,maxEver:0},
+  daily:{fixed:[],variable:[],lastDay:''},
+  bosses:[],
+  penalty:{missedDays:0,lastCheck:'',streakBroken:false},
+  log:[],
+  lastActivity:Date.now(),
+});
+
+let S=DEFAULT_STATE();
+function save(){try{localStorage.setItem('shadow_sys_v4',JSON.stringify(S));}catch(_){}}
+function load(){try{const d=localStorage.getItem('shadow_sys_v4');if(d){const p=JSON.parse(d);S=Object.assign(DEFAULT_STATE(),p);if(!S.player.stats.mentalisme)S.player.stats.mentalisme=1;if(!S.player.stats.observation)S.player.stats.observation=1;if(!S.player.stats.charisme)S.player.stats.charisme=1;if(!S.player.stats.social)S.player.stats.social=1;if(!S.player.stats.creativite)S.player.stats.creativite=1;if(!S.player.stats.langues)S.player.stats.langues=1;if(!S.player.stats.cardio)S.player.stats.cardio=1;if(!S.player.stats.souplesse)S.player.stats.souplesse=1;if(!S.penalty)S.penalty={missedDays:0,lastCheck:'',streakBroken:false};if(!S.player.class)S.player.class='NOVICE';}}catch(_){}}
+
+/* ═══════════════════════════════════════════════════════════
+   BOOT SEQUENCE
+═══════════════════════════════════════════════════════════ */
+(()=>{
+  load();
+  const isFirst=!localStorage.getItem('shadow_v4_launched');
+  if(isFirst){
+    document.getElementById('boot').style.display='none';
+    const intro=document.getElementById('intro-screen');
+    intro.style.display='flex';
+    const ic=document.getElementById('intro-canvas');
+    ic.width=window.innerWidth;ic.height=window.innerHeight;
+    const ix=ic.getContext('2d');
+    const cols=Math.floor(ic.width/14),drops=Array.from({length:cols},()=>Math.random()*ic.height/14);
+    const chars='アイウエオカキクケコ01ABCDEFGHIJKLMNShadow';
+    const introRain=setInterval(()=>{
+      ix.fillStyle='rgba(0,0,0,.05)';ix.fillRect(0,0,ic.width,ic.height);
+      ix.fillStyle='rgba(0,229,255,.35)';ix.font='12px Share Tech Mono';
+      drops.forEach((y,i)=>{ix.fillText(chars[Math.floor(Math.random()*chars.length)],i*14,y*14);if(y*14>ic.height&&Math.random()>.975)drops[i]=0;drops[i]+=.5;});
+    },50);
+    window._introRain=introRain;
+    return;
+  }
+  runBoot();
+})();
+
+window.introAccept=function(){
+  document.getElementById('intro-main').style.display='none';
+  const init=document.getElementById('intro-init');
+  init.style.display='block';
+  clearInterval(window._introRain);
+  const LINES=['BIOLOGICAL SIGNATURE DETECTED...','AWAKENING PROTOCOL INITIATED...','SOUL CONTRACT BOUND...','SHADOW SYSTEM CALIBRATING...','HUNTER STATUS: ACTIVE'];
+  const container=document.getElementById('intro-init-lines');
+  let idx=0;
+  function nextLine(){
+    if(idx>=LINES.length){
+      document.getElementById('intro-final').style.display='block';
+      playTone('milestone');
+      setTimeout(()=>{
+        document.getElementById('intro-screen').style.transition='opacity .6s ease';
+        document.getElementById('intro-screen').style.opacity='0';
+        setTimeout(()=>{
+          document.getElementById('intro-screen').style.display='none';
+          localStorage.setItem('shadow_v4_launched','1');
+          runBoot();
+        },600);
+      },1600);
+      return;
+    }
+    const el=document.createElement('div');el.className='intro-line';
+    el.innerHTML=`<span class="pre">&gt;</span><span class="txt"></span>`;
+    container.appendChild(el);el.style.opacity='1';
+    const span=el.querySelector('.txt');let ci=0;const txt=LINES[idx];
+    const ti=setInterval(()=>{span.textContent=txt.slice(0,++ci);if(ci>=txt.length){clearInterval(ti);el.classList.add('done');idx++;setTimeout(nextLine,350);}},28);
+  }
+  setTimeout(nextLine,300);
+};
+window.introDecline=function(){
+  clearInterval(window._introRain);
+  document.getElementById('intro-screen').style.transition='opacity .5s ease';
+  document.getElementById('intro-screen').style.opacity='0';
+  setTimeout(()=>{document.getElementById('intro-screen').style.display='none';localStorage.setItem('shadow_v4_launched','1');runBoot();},500);
+};
+
+function runBoot(){
+  const boot=document.getElementById('boot');boot.style.display='flex';
+  const bc=document.getElementById('boot-canvas');bc.width=window.innerWidth;bc.height=window.innerHeight;
+  const bx=bc.getContext('2d');const cols=Math.floor(bc.width/14);
+  const drops=Array.from({length:cols},()=>Math.random()*bc.height/14);
+  const chars='アイウエオ01ABCDEFShadow';
+  const rain=setInterval(()=>{bx.fillStyle='rgba(0,0,0,.05)';bx.fillRect(0,0,bc.width,bc.height);bx.fillStyle='rgba(0,229,255,.35)';bx.font='12px Share Tech Mono';drops.forEach((y,i)=>{bx.fillText(chars[Math.floor(Math.random()*chars.length)],i*14,y*14);if(y*14>bc.height&&Math.random()>.975)drops[i]=0;drops[i]+=.5;});},50);
+  const bootLines=[
+    {txt:'HUNTER PROFILE LOADED',delay:700},
+    {txt:'QUEST DATABASE SYNCHRONIZED',delay:1300},
+    {txt:'BOSS REGISTRY ONLINE',delay:1900},
+    {txt:'SHADOW CORES CALIBRATED',delay:2500},
+    {txt:'SYSTEM PROTOCOL ACTIVE',delay:3100},
+  ];
+  const linesEl=document.getElementById('boot-lines');
+  let li=0;
+  function showLine(){
+    if(li>=bootLines.length){document.getElementById('bbw').style.cssText='opacity:1;transition:opacity .4s ease';startBar();return;}
+    const el=document.createElement('div');el.className='boot-line';
+    el.innerHTML=`<span class="bprefix">&gt;</span><span class="btxt"></span>`;
+    linesEl.appendChild(el);el.style.opacity='1';
+    let ci=0;const txt=bootLines[li].txt;const sp=el.querySelector('.btxt');
+    const ti=setInterval(()=>{sp.textContent=txt.slice(0,++ci);if(ci>=txt.length){clearInterval(ti);setTimeout(()=>{el.classList.add('done');li++;showLine();},280);}},28);
+  }
+  setTimeout(()=>{document.getElementById('bl').style.opacity='1';setTimeout(showLine,400);},400);
+  const stats=['LOADING SHADOW CORES...','SYNCING QUEST DATA...','CALIBRATING STAT ENGINE...','BINDING PROTOCOL...','AWAKENING COMPLETE.'];
+  function startBar(){
+    let pct=0,si=0;const bstat=document.getElementById('bstat'),bpct=document.getElementById('boot-pct'),bf=document.getElementById('bbf');
+    bstat.textContent=stats[0];
+    const bi=setInterval(()=>{
+      pct=Math.min(100,pct+Math.random()*4+1);bf.style.width=pct+'%';bpct.textContent=Math.floor(pct)+'%';
+      const ns=Math.min(stats.length-1,Math.floor(pct/25));if(ns!==si){si=ns;bstat.textContent=stats[si];}
+      if(pct>=100){clearInterval(bi);clearInterval(rain);setTimeout(endBoot,600);}
+    },40);
+  }
+  function endBoot(){
+    boot.style.cssText='transition:opacity .7s ease;opacity:0;';
+    setTimeout(()=>{boot.style.display='none';document.getElementById('main-app').style.display='block';startMain();},700);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MAIN CANVAS
+═══════════════════════════════════════════════════════════ */
+function initCanvas(){
+  const c=document.getElementById('main-canvas'),x=c.getContext('2d');
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize,{passive:true});
+  const dust=Array.from({length:80},()=>({x:Math.random()*2000,y:Math.random()*2000,vx:(Math.random()-.5)*.18,vy:-Math.random()*.22-.02,sz:Math.random()*1.3+.1,a:Math.random()*.3+.04,col:Math.random()>.6?'0,229,255':Math.random()>.4?'124,58,237':'0,100,200'}));
+  const segs=Array.from({length:15},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,w:Math.random()*40+10,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.12,a:Math.random()*.12+.02,col:Math.random()>.5?'0,229,255':'124,58,237',life:Math.random(),sp:Math.random()*.004+.002}));
+  let scanY=-100,scanA=false,scanT=0;
+  function draw(){
+    x.clearRect(0,0,c.width,c.height);
+    x.strokeStyle='rgba(0,229,255,.01)';x.lineWidth=1;
+    for(let gx=0;gx<c.width;gx+=60){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,c.height);x.stroke();}
+    for(let gy=0;gy<c.height;gy+=60){x.beginPath();x.moveTo(0,gy);x.lineTo(c.width,gy);x.stroke();}
+    segs.forEach(l=>{l.life+=l.sp;if(l.life>1)l.life=0;const a=Math.sin(l.life*Math.PI)*l.a;x.beginPath();x.moveTo(l.x,l.y);x.lineTo(l.x+l.w,l.y);x.strokeStyle=`rgba(${l.col},${a})`;x.lineWidth=1;x.stroke();l.x+=l.vx;l.y+=l.vy;if(l.x>c.width+50)l.x=-50;if(l.x<-50)l.x=c.width+50;if(l.y>c.height+20)l.y=-20;if(l.y<-20)l.y=c.height+20;});
+    dust.forEach(p=>{x.beginPath();x.arc(p.x%c.width,(p.y%c.height),p.sz,0,Math.PI*2);x.fillStyle=`rgba(${p.col},${p.a})`;x.fill();p.x+=p.vx;p.y+=p.vy;if(p.y<0)p.y=c.height;if(p.x<0)p.x=c.width;if(p.x>c.width)p.x=0;});
+    scanT++;if(scanT>280&&!scanA){scanA=true;scanY=0;scanT=0;}
+    if(scanA){const g=x.createLinearGradient(0,scanY-18,0,scanY+18);g.addColorStop(0,'rgba(0,229,255,0)');g.addColorStop(.5,'rgba(0,229,255,.05)');g.addColorStop(1,'rgba(0,229,255,0)');x.fillStyle=g;x.fillRect(0,scanY-18,c.width,36);scanY+=3;if(scanY>c.height+40){scanA=false;scanT=0;}}
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ALERTS & NOTIFICATIONS
+═══════════════════════════════════════════════════════════ */
+let salTimer=null;
+function showSAL(icon,tag,msg,sub,style,dur=3500){
+  const el=document.getElementById('sal-el');
+  const icMap={quest:'Q',check:'OK',bolt:'!',cross:'X',boss:'B',coin:'C',warning:'W',message:'M',star:'S'};
+  document.getElementById('sal-icon').textContent=icMap[icon]||'#';
+  document.getElementById('sal-tag').textContent=tag;
+  document.getElementById('sal-msg').textContent=msg;
+  document.getElementById('sal-sub').textContent=sub||'';
+  el.className='sal '+(style||'');
+  el.classList.add('show');
+  clearTimeout(salTimer);
+  salTimer=setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+const notifQ=[];let notifBusy=false;
+function pushNotif(title,body,style,delay=0){notifQ.push({title,body,style,delay});if(!notifBusy)processNotifQ();}
+function processNotifQ(){
+  if(!notifQ.length){notifBusy=false;return;}
+  notifBusy=true;const n=notifQ.shift();
+  function run(){
+    const el=document.createElement('div');el.className='ncard '+(n.style||'');
+    el.innerHTML=`<div class="ncard-title">${n.title}</div><div class="ncard-body">${n.body}</div>`;
+    document.getElementById('notif-stack').appendChild(el);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+    setTimeout(()=>{el.classList.add('hide');setTimeout(()=>{el.remove();setTimeout(processNotifQ,100);},400);},3800);
+  }
+  if(n.delay>0)setTimeout(run,n.delay);else run();
+}
+
+function spawnXPFloat(txt){
+  const el=document.createElement('div');el.className='xpf';el.textContent=txt;
+  el.style.left=(window.innerWidth/2-30)+'px';el.style.top=(window.innerHeight*.55)+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1900);
+}
+function spawnBurst(){
+  const el=document.createElement('div');el.className='q-burst';
+  el.style.left=(window.innerWidth/2)+'px';el.style.top=(window.innerHeight/2)+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),900);
+}
+
+/* ═══ SYSTEM MESSAGE OVERLAY ═══ */
+let sysMsgTimer=null;
+function showSystemMsg(txt){
+  const ov=document.getElementById('sys-msg-overlay');
+  document.getElementById('sys-msg-text').textContent=txt;
+  ov.classList.add('active');
+  playTone('system');
+  clearTimeout(sysMsgTimer);
+  sysMsgTimer=setTimeout(()=>ov.classList.remove('active'),4000);
+}
+
+/* ═══ MODAL ═══ */
+let _modalCb=null;
+function openModal({kicker,title,body,confirm,onConfirm}){
+  document.getElementById('modal-kicker').textContent=kicker||'SYSTEM';
+  document.getElementById('modal-title').textContent=title||'';
+  document.getElementById('modal-body').textContent=body||'';
+  document.getElementById('modal-confirm').textContent=confirm||'CONFIRM';
+  _modalCb=onConfirm;
+  document.getElementById('modal-confirm').onclick=()=>{closeModal();if(_modalCb)_modalCb();};
+  document.getElementById('sys-modal').classList.add('active');
+}
+function closeModal(){document.getElementById('sys-modal').classList.remove('active');}
+
+/* ═══════════════════════════════════════════════════════════
+   LEVEL UP / MILESTONE CINEMATICS
+═══════════════════════════════════════════════════════════ */
+const LU_PHRASES=['Congratulations. Upgrade the System.','Welcome to the Next Stage.','Your next opponent is yourself.','Hunter Rank Increased.','The Shadow Monarch acknowledges your growth.','New Power Unlocked.','Mission Complete.','The System evolves with you.'];
+
+function launchLUCanvas(){
+  const c=document.getElementById('lu-canvas'),x=c.getContext('2d');
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  const pts=Array.from({length:140},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*18,vy:(Math.random()-.5)*18,sz:Math.random()*4+.5,col:Math.random()>.6?'0,229,255':Math.random()>.4?'124,58,237':'0,150,255',life:1,type:Math.random()>.7?'line':'dot',len:Math.random()*30+10,angle:Math.random()*Math.PI*2}));
+  const floats=Array.from({length:40},()=>({x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-.5)*.5,vy:-Math.random()*.8-.2,sz:Math.random()*1.5+.3,a:Math.random()*.4+.1,col:Math.random()>.5?'0,229,255':'124,58,237'}));
+  let fr=0;
+  function draw(){
+    fr++;x.fillStyle='rgba(0,2,8,.15)';x.fillRect(0,0,c.width,c.height);
+    floats.forEach(p=>{x.beginPath();x.arc(p.x%c.width,(p.y%c.height+c.height)%c.height,p.sz,0,Math.PI*2);x.fillStyle=`rgba(${p.col},${p.a})`;x.fill();p.x+=p.vx;p.y+=p.vy;if(p.y<0){p.y=c.height;p.x=Math.random()*c.width;}});
+    pts.forEach(p=>{if(p.life<=0)return;if(p.type==='line'){x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-Math.cos(p.angle)*p.len*p.life,p.y-Math.sin(p.angle)*p.len*p.life);x.strokeStyle=`rgba(${p.col},${p.life*.9})`;x.lineWidth=p.sz*.6;x.stroke();}else{x.beginPath();x.arc(p.x,p.y,p.sz*p.life,0,Math.PI*2);x.fillStyle=`rgba(${p.col},${p.life})`;x.fill();}p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.life-=.012;p.vx*=.98;});
+    if(fr<30){const r=fr*12;x.beginPath();x.arc(c.width/2,c.height/2,r,0,Math.PI*2);x.strokeStyle=`rgba(0,229,255,${.6-fr/50})`;x.lineWidth=2;x.stroke();}
+    if(pts.some(p=>p.life>0)||fr<200)requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function showLevelUp(lv){
+  if(MILESTONES[lv]){showMilestone(lv);return;}
+  const sc=document.getElementById('lu-screen');
+  document.getElementById('lu-num').textContent=lv;
+  document.getElementById('lu-lv-txt').textContent=lv;
+  document.getElementById('lu-phrase').textContent=LU_PHRASES[Math.floor(Math.random()*LU_PHRASES.length)];
+  document.getElementById('lu-rank').textContent=getAutoTitle(lv)+' · '+getRank(lv)+'-RANK';
+  sc.querySelectorAll('.lu-tag,.lu-title,.lu-num,.lu-sub,.lu-phrase,.lu-new-title,.lu-close').forEach(el=>{el.style.animation='none';el.getBoundingClientRect();el.style.animation='';});
+  sc.classList.add('active');
+  launchLUCanvas();
+  playTone('levelup');
+}
+function closeLU(){document.getElementById('lu-screen').classList.remove('active');}
+
+function showMilestone(lv){
+  const m=MILESTONES[lv];if(!m)return;
+  const sc=document.getElementById('milestone-screen');
+  const ti=document.getElementById('ms-title');
+  ti.textContent=m.title;ti.dataset.text=m.title;
+  document.getElementById('ms-kicker').textContent=m.kicker;
+  document.getElementById('ms-sub').textContent=m.sub;
+  sc.querySelectorAll('.milestone-kicker,.milestone-title,.milestone-sub,.milestone-close').forEach(el=>{el.style.animation='none';el.getBoundingClientRect();el.style.animation='';});
+  // Milestone canvas
+  const c=document.getElementById('milestone-canvas'),x=c.getContext('2d');
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  const pts=Array.from({length:200},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*24,vy:(Math.random()-.5)*24,sz:Math.random()*5+.5,col:Math.random()>.5?'0,229,255':Math.random()>.4?'124,58,237':'200,200,255',life:1,angle:Math.random()*Math.PI*2,len:Math.random()*50+20}));
+  let fr=0;
+  function draw(){
+    fr++;x.fillStyle='rgba(0,0,4,.12)';x.fillRect(0,0,c.width,c.height);
+    pts.forEach(p=>{if(p.life<=0)return;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-Math.cos(p.angle)*p.len*p.life,p.y-Math.sin(p.angle)*p.len*p.life);x.strokeStyle=`rgba(${p.col},${p.life})`;x.lineWidth=p.sz*.4;x.stroke();p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.life-=.008;p.vx*=.98;});
+    if(fr<50){const r=fr*18;x.beginPath();x.arc(c.width/2,c.height/2,r,0,Math.PI*2);x.strokeStyle=`rgba(0,229,255,${.8-fr/60})`;x.lineWidth=3;x.stroke();if(fr>15){x.beginPath();x.arc(c.width/2,c.height/2,r*.6,0,Math.PI*2);x.strokeStyle=`rgba(124,58,237,${.5-fr/100})`;x.lineWidth=1.5;x.stroke();}}
+    if(pts.some(p=>p.life>0)||fr<300)requestAnimationFrame(draw);
+  }
+  draw();
+  sc.classList.add('active');
+  playTone('milestone');
+}
+function closeMilestone(){document.getElementById('milestone-screen').classList.remove('active');}
+
+/* ═══ BOSS DEFEATED ═══ */
+function launchBossCanvas(){
+  const c=document.getElementById('boss-canvas'),x=c.getContext('2d');
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  const pts=Array.from({length:180},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*22,vy:(Math.random()-.5)*22,sz:Math.random()*5+.5,col:Math.random()>.5?'255,26,68':Math.random()>.5?'255,80,0':'255,180,0',life:1,angle:Math.random()*Math.PI*2,len:Math.random()*40+10}));
+  let fr=0;
+  function draw(){fr++;x.fillStyle='rgba(8,0,2,.18)';x.fillRect(0,0,c.width,c.height);pts.forEach(p=>{if(p.life<=0)return;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-Math.cos(p.angle)*p.len*p.life,p.y-Math.sin(p.angle)*p.len*p.life);x.strokeStyle=`rgba(${p.col},${p.life*.8})`;x.lineWidth=p.sz*.5;x.stroke();p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.01;p.vx*=.97;});if(fr<25){const r=fr*16;x.beginPath();x.arc(c.width/2,c.height/2,r,0,Math.PI*2);x.strokeStyle=`rgba(255,26,68,${.7-fr/40})`;x.lineWidth=3;x.stroke();}if(pts.some(p=>p.life>0)||fr<180)requestAnimationFrame(draw);}
+  draw();
+}
+function showBossDefeated(b){
+  const sc=document.getElementById('boss-screen');
+  document.getElementById('boss-def-name').textContent=b.name;
+  document.getElementById('boss-def-rewards').innerHTML=`Ennemi neutralisé.<br><b style="color:var(--gold-bright)">Récompenses acquises.</b><br><span style="color:var(--cyan);font-size:11px;letter-spacing:2px;">${b.rwd}</span>`;
+  sc.querySelectorAll('.boss-def-tag,.boss-def-title,.boss-def-name,.boss-def-rewards,.boss-def-close').forEach(el=>{el.style.animation='none';el.getBoundingClientRect();el.style.animation='';});
+  sc.classList.add('active');launchBossCanvas();playTone('boss');
+}
+function closeBossScreen(){document.getElementById('boss-screen').classList.remove('active');}
+
+/* ═══ MISSION FAILED ═══ */
+function launchFailedCanvas(){
+  const c=document.getElementById('failed-canvas'),x=c.getContext('2d');
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  const pts=Array.from({length:120},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,sz:Math.random()*3+.3,col:'255,26,68',life:1,angle:Math.random()*Math.PI*2,len:Math.random()*25+8}));
+  let fr=0;
+  function draw(){fr++;x.fillStyle='rgba(10,0,2,.2)';x.fillRect(0,0,c.width,c.height);pts.forEach(p=>{if(p.life<=0)return;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-Math.cos(p.angle)*p.len*p.life,p.y-Math.sin(p.angle)*p.len*p.life);x.strokeStyle=`rgba(${p.col},${p.life*.7})`;x.lineWidth=p.sz*.4;x.stroke();p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.life-=.015;p.vx*=.97;});if(fr<200)requestAnimationFrame(draw);}
+  draw();
+}
+function showFailed(missedDays,penalty){
+  const sc=document.getElementById('failed-screen');
+  document.getElementById('failed-sub').textContent='Jours d\'absence : '+missedDays+'\nLe System a enregistré ton abandon temporaire.';
+  document.getElementById('failed-penalty').textContent=penalty;
+  sc.querySelectorAll('.failed-tag,.failed-title,.failed-sub,.failed-penalty,.failed-close').forEach(el=>{el.style.animation='none';el.getBoundingClientRect();el.style.animation='';});
+  sc.classList.add('active');launchFailedCanvas();playTone('failed');
+}
+function closeFailed(){document.getElementById('failed-screen').classList.remove('active');}
+
+/* ═══════════════════════════════════════════════════════════
+   QUEST & GAME LOGIC
+═══════════════════════════════════════════════════════════ */
+function checkDaily(){
+  const today=new Date().toDateString();
+  if(S.daily.lastDay!==today){
+    S.daily.lastDay=today;
+    S.daily.fixed=FIXED_QUESTS.map(q=>({...q,done:false}));
+    // Variable quests based on level
+    const varCount=getVarCount(S.player.level);
+    const pool=[...VAR_QUEST_POOL].sort(()=>Math.random()-.5).slice(0,varCount);
+    S.daily.variable=pool.map(q=>({...q,done:false}));
+    save();
+  }
+}
+
+function initBosses(){
+  if(!S.bosses||!S.bosses.length){
+    S.bosses=BOSS_DEFS.map(b=>({...b,hp:b.mhp,maxhp:b.mhp,enraged:false,defeated:false,defeatedAt:null}));
+    save();return;
+  }
+  S.bosses.forEach(b=>{
+    const def=BOSS_DEFS.find(d=>d.id===b.id);if(!def)return;
+    // New boss definition not in state
+    if(!b.id)return;
+    if(b.defeated&&b.defeatedAt){
+      const days=(Date.now()-b.defeatedAt)/86400000;
+      if(days>14){
+        const newHp=Math.floor(def.mhp*(1+(S.player.level-1)*.06));
+        b.hp=newHp;b.maxhp=newHp;b.defeated=false;b.defeatedAt=null;b.enraged=false;
+        addLog('BOSS RESPAWNED: '+b.name+' — encore plus fort.','warn');
+      }
+    }
+  });
+  // Add missing bosses
+  BOSS_DEFS.forEach(def=>{if(!S.bosses.find(b=>b.id===def.id)){S.bosses.push({...def,hp:def.mhp,maxhp:def.mhp,enraged:false,defeated:false,defeatedAt:null});}});
+  save();
+}
+
+function checkInactivity(){
+  const hrs=(Date.now()-(S.lastActivity||Date.now()))/3600000;
+  if(hrs>16){S.bosses.forEach(b=>{if(!b.defeated)b.enraged=true;});save();}
+}
+
+function checkPenalty(){
+  const today=new Date().toDateString();
+  if(!S.penalty)S.penalty={missedDays:0,lastCheck:'',streakBroken:false};
+  if(S.penalty.lastCheck===today)return;
+  if(!S.penalty.lastCheck){S.penalty.lastCheck=today;save();return;}
+  const last=new Date(S.penalty.lastCheck),now=new Date();
+  const daysDiff=Math.floor((now-last)/86400000);
+  if(daysDiff>1){
+    // Check if yesterday quests were done (simplified: check streak)
+    const missedActual=daysDiff-1;
+    if(missedActual>0&&S.streak.lastDay!==new Date(Date.now()-86400000).toDateString()){
+      S.penalty.missedDays+=missedActual;
+      let penaltyMsg='';
+      if(S.penalty.missedDays>=1){
+        const xpLoss=Math.floor(S.player.xp*.15);
+        S.player.xp=Math.max(0,S.player.xp-xpLoss);
+        penaltyMsg=`-${xpLoss} XP`;
+      }
+      if(S.penalty.missedDays>=2){
+        const coinLoss=Math.floor(S.player.coins*.2);
+        S.player.coins=Math.max(0,S.player.coins-coinLoss);
+        penaltyMsg+=` | -${coinLoss} pièces`;
+      }
+      if(S.penalty.missedDays>=3){
+        if(S.player.level>1){S.player.level--;penaltyMsg+=' | RANG DÉGRADÉ';}
+        S.streak.count=0;
+        setTimeout(()=>showFailed(S.penalty.missedDays,'Pénalités appliquées : '+penaltyMsg),2000);
+      }
+      if(S.penalty.missedDays>=5){
+        setTimeout(()=>showFailed(S.penalty.missedDays,'MISSION FAILED — Streak détruite. Reprends depuis le début, Hunter.'),2000);
+      }
+      addLog('PENALITE: '+penaltyMsg,'warn');
+      save();
+    }
+  } else {
+    S.penalty.missedDays=0;
+  }
+  S.penalty.lastCheck=today;
+  save();
+}
+
+function checkStreak(){
+  const today=new Date().toDateString(),yest=new Date(Date.now()-86400000).toDateString();
+  if(S.streak.lastDay&&S.streak.lastDay!==today&&S.streak.lastDay!==yest){
+    if(S.player.buffs.streakFreeze){
+      S.player.buffs.streakFreeze=false;
+      addLog('STREAK FREEZE utilisé. Streak protégée.','sys');
+      pushNotif('STREAK FREEZE','Buffer consommé. Streak sauvegardée.','',0);
+    } else {
+      const old=S.streak.count;
+      S.streak.count=0;
+      if(old>0)addLog('STREAK PERDUE: '+old+' jours perdus.','warn');
+    }
+    save();
+  }
+}
+
+function checkClassUnlock(newLevel){
+  // Unlock classes automatically at certain levels
+  const unlockMap={
+    10:'WARRIOR',
+    20:'ASSASSIN',
+    35:'STRATEGIST',
+    50:'SCHOLAR',
+    75:'ELITE HUNTER',
+    100:'SHADOW MONARCH',
+  };
+  if(unlockMap[newLevel]){
+    const cls=unlockMap[newLevel];
+    addLog('CLASSE DEBLOQUEE : '+cls,'lvl');
+    setTimeout(()=>{
+      showSAL('bolt','CLASSE DEBLOQUEE',cls,'Disponible dans votre profil.','lvl',6000);
+      pushNotif('NOUVELLE CLASSE',cls+' est maintenant accessible.','purple',0);
+    },3500);
+  }
+  // Also auto-upgrade if player is still on starter class
+  if(newLevel>=10&&(S.player.class==='NOVICE'||S.player.class==='ROOKIE HUNTER')){
+    S.player.class='WARRIOR';
+    addLog('Classe améliorée automatiquement : WARRIOR','sys');
+  }
+}
+
+function gainXP(amt){
+  // Class bonus
+  const cls=CLASSES_DATA[S.player.class]||CLASSES_DATA.WARRIOR;
+  S.player.xp+=amt;
+  const need=getXPNeeded(S.player.level);
+  if(S.player.xp>=need){
+    S.player.xp-=need;S.player.level++;S.player.coins+=50;
+    checkClassUnlock(S.player.level);
+    addLog('LEVEL UP — Niveau '+S.player.level+'. +50 pièces.','lvl');
+    setTimeout(()=>showLevelUp(S.player.level),600);
+    return true;
+  }
+  return false;
+}
+
+function damageBosses(dmg){
+  S.bosses.forEach(b=>{
+    if(b.defeated)return;
+    const d=Math.floor(dmg*.45);
+    b.hp=Math.max(0,b.hp-d);
+    if(b.hp===0){
+      b.defeated=true;b.defeatedAt=Date.now();b.enraged=false;
+      gainXP(b.rx);S.player.coins+=b.rc;
+      S.player.stats[b.rst]=(S.player.stats[b.rst]||1)+b.rsa;
+      // Unlock title if in reward
+      if(b.rwd.includes('[ ') && b.rwd.includes(' ]')){
+        const m=b.rwd.match(/\[ .+? \]/);if(m){S.player.customTitle=m[0];}
+      }
+      addLog('BOSS VAINCU: '+b.name,'lvl');
+      setTimeout(()=>showBossDefeated(b),600);
+      setTimeout(()=>showSAL('boss','BOSS DEFEATED',b.name+' — NEUTRALISE',b.rwd,'boss',5000),2500);
+    }
+  });
+}
+
+function completeQ(id,qtype,confirmed=false){
+  let q=null;
+  if(qtype==='f')q=S.daily.fixed.find(x=>x.id===id);
+  else if(qtype==='v')q=S.daily.variable.find(x=>x.id===id);
+  if(!q||q.done)return;
+  if(!confirmed){
+    openModal({kicker:'QUEST WINDOW',title:q.name,body:'Confirmer la complétion de cette quête ? +'+q.xp+' XP, +'+q.coins+' pièces.',confirm:'COMPLETER',onConfirm:()=>completeQ(id,qtype,true)});
+    return;
+  }
+  q.done=true;S.lastActivity=Date.now();
+  // Streak
+  const today=new Date().toDateString(),yest=new Date(Date.now()-86400000).toDateString();
+  if(S.streak.lastDay!==today){
+    if(S.streak.lastDay===yest)S.streak.count++;
+    else S.streak.count=1;
+    S.streak.lastDay=today;
+    if(S.streak.count>S.streak.maxEver)S.streak.maxEver=S.streak.count;
+  }
+  // XP calc
+  let xpGain=q.xp;
+  if(S.player.buffs.xpBoost){xpGain*=2;S.player.buffs.xpBoostCount--;if(S.player.buffs.xpBoostCount<=0){S.player.buffs.xpBoost=false;S.player.buffs.xpBoostCount=0;}}
+  if(S.streak.count>=30)xpGain=Math.floor(xpGain*1.35);
+  else if(S.streak.count>=14)xpGain=Math.floor(xpGain*1.25);
+  else if(S.streak.count>=7)xpGain=Math.floor(xpGain*1.15);
+  else if(S.streak.count>=3)xpGain=Math.floor(xpGain*1.08);
+  // Stat gains
+  (q.sks||[]).forEach(sk=>{S.player.stats[sk]=(S.player.stats[sk]||1)+q.sav;});
+  S.player.coins+=q.coins;
+  const leveled=gainXP(xpGain);
+  damageBosses(xpGain);
+  // Penalty reset
+  S.penalty.missedDays=0;
+  addLog('QUEST: '+q.name+' — +'+xpGain+' XP, +'+q.coins+' coins','rew');
+  save();render();
+  spawnXPFloat('+'+xpGain+' XP');
+  spawnBurst();
+  playTone('quest');
+  showSAL('check','QUEST COMPLETE',q.name,'+'+xpGain+' XP | +'+(q.sks||[]).join(', '),'green',3500);
+  // Streak milestone
+  checkStreakMilestone(S.streak.count);
+  // Random system message
+  if(Math.random()<.25)setTimeout(()=>showSystemMsg(SYS_MSGS[Math.floor(Math.random()*SYS_MSGS.length)]),3000);
+  // All fixed quests done?
+  const allFixed=S.daily.fixed.every(q=>q.done);
+  if(allFixed&&!S.daily._allFixedRewarded){
+    S.daily._allFixedRewarded=true;
+    setTimeout(()=>{
+      S.player.xp+=200;S.player.coins+=50;
+      showSAL('star','TOUTES LES QUETES FIXES','Protocole complet — +200 XP, +50 pièces','Performance optimale.',  'gold',5000);
+      playTone('streak');save();
+    },2000);
+  }
+}
+
+function checkStreakMilestone(count){
+  const milestones=[7,14,30,60,100,365];
+  if(milestones.includes(count)){
+    const bonuses={7:'+15% XP (actif)',14:'Titre [ IRON WILL ] débloqué',30:'Streak Freeze offert',60:'+100 pièces bonus',100:'Titre [ SHADOW SOVEREIGN ] débloqué',365:'SHADOW MONARCH'};
+    if(count===14)S.player.customTitle='[ IRON WILL ]';
+    if(count===30)S.player.buffs.streakFreeze=true;
+    if(count===60)S.player.coins+=100;
+    if(count===100)S.player.customTitle='[ SHADOW SOVEREIGN ]';
+    setTimeout(()=>{
+      showSAL('star','STREAK MILESTONE','STREAK DE '+count+' JOURS !',bonuses[count],'gold',6000);
+      playTone('streak');
+      pushNotif('ACHIEVEMENT','Streak '+count+' jours — '+bonuses[count],'gold',0);
+    },3500);
+    save();
+  }
+}
+
+function buyItem(id,confirmed=false){
+  const item=SHOP_ITEMS.find(i=>i.id===id);if(!item)return;
+  if(S.player.coins<item.price){showSAL('cross','FONDS INSUFFISANTS','Il te faut '+item.price+' pièces — tu en as '+S.player.coins,'Complète des quêtes.','warn',3000);return;}
+  if(!confirmed){openModal({kicker:'BOUTIQUE',title:item.name,body:item.desc+'\n\nCoût : '+item.price+' pièces.',confirm:'ACHETER',onConfirm:()=>buyItem(id,true)});return;}
+  S.player.coins-=item.price;
+  if(item.type==='buff'&&item.bk){S.player.buffs[item.bk]=true;if(item.bk==='xpBoost')S.player.buffs.xpBoostCount=5;addLog('BUFF: '+item.name,'sys');}
+  else if(item.type==='title'&&item.tv){S.player.customTitle=item.tv;if(!S.player.owned.includes(id))S.player.owned.push(id);addLog('TITRE: '+item.tv,'sys');}
+  else if(item.type==='cosmetic'){if(!S.player.owned.includes(id))S.player.owned.push(id);addLog('COSMETIC: '+item.name,'sys');}
+  else if(item.type==='action'){
+    if(item.ak==='stat_potion'){const keys=Object.keys(S.player.stats);const rk=keys[Math.floor(Math.random()*keys.length)];S.player.stats[rk]=(S.player.stats[rk]||1)+5;addLog('STAT POTION: +5 '+rk,'rew');spawnXPFloat('+5 '+rk.toUpperCase());}
+    else if(item.ak==='refresh_vars'){const varCount=getVarCount(S.player.level);const pool=[...VAR_QUEST_POOL].sort(()=>Math.random()-.5).slice(0,varCount);S.daily.variable=pool.map(q=>({...q,done:false}));addLog('Quêtes variables régénérées.','sys');}
+  }
+  save();render();playTone('shop');
+  showSAL('coin','ACHAT CONFIRME',item.name+' acquis.','','gold',2500);
+}
+
+function addLog(m,c='def'){
+  if(!S.log)S.log=[];
+  S.log.push({m,c,t:Date.now()});
+  if(S.log.length>200)S.log=S.log.slice(-200);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER ENGINE
+═══════════════════════════════════════════════════════════ */
+function updateHUD(){
+  const p=S.player,need=getXPNeeded(p.level),pct=Math.min(100,Math.floor(p.xp/need*100));
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  set('h-lv',p.level);set('h-coins',p.coins);set('h-rank',getRank(p.level)+'-RANK');
+}
+
+let _curSec='status';
+function navTo(sec,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sec-'+sec).classList.add('on');
+  if(btn)btn.classList.add('on');
+  _curSec=sec;
+  renderSec(sec);
+}
+
+function renderSec(sec){
+  const el=document.getElementById('sec-'+sec);if(!el)return;
+  if(sec==='status')el.innerHTML=buildStatus();
+  else if(sec==='quests')el.innerHTML=buildQuests();
+  else if(sec==='bosses')el.innerHTML=buildBosses();
+  else if(sec==='shop')el.innerHTML=buildShop();
+  else if(sec==='stats')el.innerHTML=buildStats();
+  else if(sec==='log')el.innerHTML=buildLog();
+}
+
+function render(){updateHUD();renderSec(_curSec);}
+
+/* ── STATUS ── */
+function buildStatus(){
+  const p=S.player,need=getXPNeeded(p.level),pct=Math.min(100,Math.floor(p.xp/need*100));
+  const rank=getRank(p.level),title=p.customTitle||getAutoTitle(p.level);
+  const cls=CLASSES_DATA[p.class]||CLASSES_DATA.WARRIOR;
+  // Streak milestones display
+  const mSteps=[7,14,30,60,100,365];
+  const mHTML=mSteps.map(m=>`<div class="streak-milestone ${S.streak.count>=m?'done':'pending'}">${m}D</div>`).join('');
+  // Active buffs
+  const buffsActive=[S.player.buffs.xpBoost&&('XP BOOST ('+(S.player.buffs.xpBoostCount)+' left)'),S.player.buffs.streakFreeze&&'STREAK FREEZE'].filter(Boolean);
+  return `
+<div class="card">
+  <div class="card-title">PROFIL DU HUNTER</div>
+  <div class="p-header">
+    <div class="p-avatar"><div class="p-avatar-inner"></div></div>
+    <div class="p-info">
+      <div class="p-name">HUNTER</div>
+      <div class="p-title-el">${title}</div>
+      <div class="p-class">CLASSE: ${cls.name}</div>
+      <div class="p-lvl">LV ${p.level} <span class="rank-badge rank-${rank}">${rank}-RANK</span></div>
+    </div>
+  </div>
+  <div class="xp-section">
+    <div class="xp-labels"><span>EXPERIENCE</span><span>${p.xp} / ${need} XP</span></div>
+    <div class="xp-track"><div class="xp-fill" style="width:${pct}%"></div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:10px;font-family:var(--font-m);font-size:9px;color:var(--text2);">
+    <span>PIÈCES: <b style="color:var(--gold-bright)">${p.coins}</b></span>
+    <span>BOSS VAINCUS: <b style="color:var(--red)">${S.bosses.filter(b=>b.defeated).length}/${S.bosses.length}</b></span>
+    <span>QUÊTES: <b style="color:var(--cyan)">${[...S.daily.fixed,...S.daily.variable].filter(q=>q.done).length}/${S.daily.fixed.length+S.daily.variable.length}</b></span>
+  </div>
+</div>
+
+<div class="streak-card">
+  <div class="streak-fire"></div>
+  <div class="streak-info">
+    <div class="streak-num">${S.streak.count}</div>
+    <div class="streak-lbl">DAY STREAK</div>
+    <div class="streak-bonus">${S.streak.count>=30?'+35% XP':S.streak.count>=14?'+25% XP':S.streak.count>=7?'+15% XP':S.streak.count>=3?'+8% XP':S.streak.count>0?'Continue — bonus à J3':'Commence une quête pour débuter'}</div>
+    <div class="streak-milestones">${mHTML}</div>
+  </div>
+</div>
+
+${S.penalty.missedDays>0?`<div class="malus-card">
+  <div class="card-title r">SYSTEME DE PENALITE ACTIF</div>
+  <div class="malus-row"><div class="malus-day">${S.penalty.missedDays}</div><div class="malus-txt"><div class="malus-name">JOURS D'ABSENCE DETECTES</div><div class="malus-desc">Des pénalités ont été ou seront appliquées.</div></div></div>
+</div>`:''}
+
+<div class="card p">
+  <div class="card-title p">CLASSE ACTIVE</div>
+  <div style="font-family:var(--font-m);font-size:11px;color:var(--text2);line-height:1.6;">${cls.desc}</div>
+  <div style="margin-top:14px;">
+    <div style="font-family:var(--font-m);font-size:9px;color:var(--text2);letter-spacing:3px;margin-bottom:10px;">ARBRE DE PROGRESSION — CLASSES</div>
+    ${Object.entries(CLASS_UNLOCK_LEVELS).map(([k,lvl])=>{
+      const c=CLASSES_DATA[k];
+      const unlocked=p.level>=lvl;
+      const active=p.class===k;
+      return`<div class="class-card ${active?'active':''} ${unlocked?'':'locked'}" onclick="${unlocked?`changeClass('${k}')`:''}">
+        <div class="class-card-name">${c.name} ${active?'◀ ACTIF':''}</div>
+        <div class="class-card-sub">${unlocked?c.desc.split('.')[0]:'NIVEAU '+lvl+' REQUIS'}</div>
+      </div>`;
+    }).join('')}
+  </div>
+</div>
+
+${buffsActive.length?`<div class="card"><div class="card-title">BUFFS ACTIFS</div><div class="buff-grid">${buffsActive.map(b=>`<div class="buff-pill">${b}</div>`).join('')}</div></div>`:''}
+  `;
+}
+
+function changeClass(cls){
+  if(!CLASSES_DATA[cls])return;
+  const requiredLevel=CLASS_UNLOCK_LEVELS[cls]??999;
+  if(S.player.level<requiredLevel){
+    showSAL('cross','CLASSE VERROUILEE','Niveau '+requiredLevel+' requis pour '+cls+'.','Continue à progresser, Hunter.','warn',3500);return;
+  }
+  S.player.class=cls;
+  addLog('Classe changée : '+cls,'sys');
+  save();render();
+  showSAL('bolt','CLASSE CHANGEE',CLASSES_DATA[cls].name,'','',2500);
+}
+
+/* ── QUESTS ── */
+function buildQuests(){
+  const fixed=S.daily.fixed||[];const variable=S.daily.variable||[];
+  const doneCount=[...fixed,...variable].filter(q=>q.done).length;
+  const totalCount=fixed.length+variable.length;
+  const pct=totalCount?Math.floor(doneCount/totalCount*100):0;
+  return `
+<div class="progress-daily">
+  <div class="progress-bar-wrap">
+    <div class="progress-txt">PROGRESSION DU JOUR</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+  </div>
+  <div class="progress-pct">${pct}%</div>
+</div>
+
+<div class="card">
+  <div class="card-title">QUETES FIXES — ${fixed.filter(q=>q.done).length}/${fixed.length}</div>
+  <div class="quest-cat">OBJECTIFS PERMANENTS DU SYSTEME</div>
+  ${fixed.map(q=>buildQHTML(q,'f')).join('')}
+</div>
+
+<div class="card p">
+  <div class="card-title p">QUETES VARIABLES — ${variable.filter(q=>q.done).length}/${variable.length}</div>
+  <div class="quest-cat var">OBJECTIFS ALEATOIRES — SE RENOUVELLENT CHAQUE JOUR</div>
+  <div style="font-family:var(--font-m);font-size:9px;color:var(--text2);margin-bottom:10px;letter-spacing:1px;">Niveau ${S.player.level} — ${variable.length} quête(s) variable(s) active(s). Augmente avec le rang.</div>
+  ${variable.map(q=>buildQHTML(q,'v')).join('')}
+</div>
+  `;
+}
+
+function buildQHTML(q,type){
+  const done=q.done;
+  return `<div class="q-item ${done?'done':''} ${type==='f'?'fixed':'variable'}">
+    <div class="q-name">${q.name}</div>
+    <div class="q-desc">${q.desc}</div>
+    <div class="q-stats">STATS: <span>${(q.sks||[]).join(', ').toUpperCase()}</span></div>
+    <div class="q-rewards">
+      <span class="qr x">+${q.xp} XP</span>
+      <span class="qr co">+${q.coins} COINS</span>
+      <span class="qr st">+${q.sav} STAT</span>
+    </div>
+    ${done?'<div class="q-done-badge">COMPLETED</div>':`<button class="cta-btn" onclick="completeQ('${q.id}','${type}')">MARQUER COMPLETE</button>`}
+  </div>`;
+}
+
+/* ── BOSSES ── */
+function buildBosses(){
+  const bossList=S.bosses.map(b=>{
+    const def=BOSS_DEFS.find(d=>d.id===b.id)||b;
+    const pct=b.defeated?0:Math.min(100,Math.floor(b.hp/b.maxhp*100));
+    const iconMap={time:'T',device:'D',sleep:'Z',moon:'M',social:'S',grid:'G',storm:'X',shield:'A'};
+    const ic=iconMap[b.em]||'B';
+    return `<div class="boss-card ${b.defeated?'defeated':''} ${b.enraged&&!b.defeated?'enraged':''}">
+      <div class="boss-header">
+        <div class="boss-icon">${ic}</div>
+        <div class="boss-info">
+          <div class="boss-name">${b.name}</div>
+          <div class="boss-sub">${b.sub}</div>
+          <div class="boss-diff">DIFFICULTE: ${def.difficulty||'DIFFICILE'}</div>
+        </div>
+      </div>
+      <div class="boss-story">${def.story||''}</div>
+      <div class="boss-weakness">FAIBLESSE: ${def.weakness||''}</div>
+      <div class="boss-cond">CONDITION DE VICTOIRE: ${def.condition||''}</div>
+      ${b.defeated?`<div class="boss-defeated-badge">NEUTRALISE — Respawn dans 14 jours</div>`:
+        `${b.enraged?'<div class="boss-enrage-warning">ENRAGE — INACTIVITE DETECTEE</div>':''}
+        <div class="boss-hp-labels"><span>HP DES OMBRES</span><span>${b.hp} / ${b.maxhp}</span></div>
+        <div class="boss-hp-track"><div class="boss-hp-bar" style="width:${pct}%"></div></div>
+        <div class="boss-reward-line">RECOMPENSE: ${b.rwd}</div>`}
+    </div>`;
+  }).join('');
+  return `<div class="card r"><div class="card-title r">REGISTRE DES ENNEMIS INTÉRIEURS</div><p style="font-family:var(--font-m);font-size:10px;color:var(--text2);margin-bottom:4px;">Complète des quêtes pour infliger des dégâts. L'inactivité les enrage.</p></div>${bossList}`;
+}
+
+/* ── SHOP ── */
+function buildShop(){
+  const cats=['BUFF','TITRE','CADRE','THEME','ICONE','EFFET','ANIMATION','SON','ARRIERE-PLAN'];
+  let html='<div class="card"><div class="card-title">BOUTIQUE DES OMBRES</div><p style="font-family:var(--font-m);font-size:10px;color:var(--text2);">Cosmétiques, buffs et titres. Les classes se débloquent uniquement par la progression.</p></div>';
+  cats.forEach(cat=>{
+    const items=SHOP_ITEMS.filter(i=>i.cat===cat);if(!items.length)return;
+    html+=`<div class="card-title" style="margin:12px 0 8px;letter-spacing:3px;font-family:var(--font-m);font-size:9px;color:var(--text2);">${cat}</div>`;
+    html+=`<div class="shop-grid">`;
+    items.forEach(item=>{
+      const owned=S.player.owned.includes(item.id)||(item.bk&&S.player.buffs[item.bk])||(item.tv&&S.player.customTitle===item.tv);
+      html+=`<div class="shop-item ${owned?'owned':''}">
+        <div class="s-cat">${cat}</div>
+        <div class="s-name">${item.name}</div>
+        <div class="s-desc">${item.desc}</div>
+        <div class="s-price">${item.price} PIECES</div>
+        ${owned?'<div class="owned-lbl">ACTIF / POSSEDE</div>':`<button class="buy-btn" onclick="buyItem('${item.id}')">ACHETER</button>`}
+      </div>`;
+    });
+    html+='</div>';
+  });
+  return html;
+}
+
+/* ── STATS ── */
+function buildStats(){
+  function statGroup(keys,label,col){
+    return `<div class="card ${col==='c'?'':col==='p'?'p':col==='g'?'g':'r'}">
+      <div class="card-title ${col==='c'?'':col==='p'?'p':col==='g'?'g':'r'}">${label}</div>
+      <div class="stats-grid">
+        ${keys.map(k=>{const v=S.player.stats[k]||1,pct=Math.min(100,v);return `<div class="stat-item"><div class="stat-lbl">${k.toUpperCase()}</div><div class="stat-track"><div class="stat-fill ${col}" style="width:${pct}%"></div></div><div class="stat-val ${col}">${v}</div></div>`;}).join('')}
+      </div></div>`;
+  }
+  const totalPow=Object.values(S.player.stats).reduce((a,b)=>a+b,0);
+  return `
+<div class="card"><div class="card-title">PUISSANCE TOTALE</div>
+  <div style="font-family:var(--font-d);font-size:32px;font-weight:900;color:var(--cyan);text-shadow:0 0 20px var(--cyan);">${totalPow}</div>
+  <div style="font-family:var(--font-m);font-size:9px;color:var(--text2);margin-top:4px;letter-spacing:2px;">STAT POWER — NIVEAU ${S.player.level} — CLASSE ${S.player.class}</div>
+</div>
+${statGroup(['strength','endurance','combat','cardio','souplesse'],'PHYSIQUE — CORPS','c')}
+${statGroup(['discipline','intelligence','memory','mentalisme','observation'],'MENTAL — ESPRIT','p')}
+${statGroup(['confiance','charisme','social'],'SOCIAL — INFLUENCE','g')}
+${statGroup(['creativite','langues'],'COMPETENCES','r')}
+  `;
+}
+
+/* ── LOG ── */
+function buildLog(){
+  const entries=[...(S.log||[])].reverse().slice(0,100);
+  const html=entries.length?entries.map(e=>{const d=new Date(e.t);const ts=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');return`<div class="log-item ${e.c}"><span class="log-t">${ts}</span>${e.m}</div>`;}).join(''):'<div class="empty-state">SYSTEM: En attente de la première action, Hunter.</div>';
+  return `<div class="card"><div class="card-title">HISTORIQUE SYSTEME</div>${html}</div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCHEDULED MESSAGES
+═══════════════════════════════════════════════════════════ */
+function scheduleMessages(){
+  function fire(){
+    const msg=SYS_MSGS[Math.floor(Math.random()*SYS_MSGS.length)];
+    showSystemMsg(msg);
+    addLog(msg,'sys');
+    setTimeout(fire,(Math.random()*10+6)*60000);
+  }
+  setTimeout(fire,90000);
+  // Boss status check
+  setInterval(()=>{
+    const active=S.bosses.filter(b=>!b.defeated);
+    if(active.length){
+      const b=active[Math.floor(Math.random()*active.length)];
+      const pct=Math.floor(b.hp/b.maxhp*100);
+      pushNotif('STATUS BOSS',b.name+' — HP: '+b.hp+'/'+b.maxhp+' ('+pct+'%)','warn',0);
+    }
+  },30*60000);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   START MAIN
+═══════════════════════════════════════════════════════════ */
+function startMain(){
+  initCanvas();
+  checkDaily();initBosses();checkStreak();checkPenalty();checkInactivity();
+  render();
+  scheduleMessages();
+  // Boot notifications
+  setTimeout(()=>showSAL('bolt','SYSTEM ONLINE','BIENVENUE, HUNTER.','Shadow Protocol v3.0 — Tous les modules chargés.','',4000),600);
+  setTimeout(()=>showSystemMsg('Arise.'),5500);
+  setTimeout(()=>pushNotif('QUETES DU JOUR',''+S.daily.fixed.length+' quêtes fixes + '+S.daily.variable.length+' variable(s) actives.','',0),7000);
+  setTimeout(()=>{const rank=getRank(S.player.level);pushNotif('PROFIL HUNTER','Rang '+rank+' — Niveau '+S.player.level+' — Classe '+S.player.class+' | Prochaine classe : LV '+Object.entries(CLASS_UNLOCK_LEVELS).find(([,lvl])=>lvl>S.player.level)?.[1],'purple',0);},9000);
+  const enraged=S.bosses.filter(b=>b.enraged&&!b.defeated);
+  if(enraged.length){
+    setTimeout(()=>showSAL('boss','ALERTE BOSS',enraged[0].name+' EST ENRAGE.','Inactivité détectée. Complète une quête pour le calmer.','boss',6000),11000);
+  }
+  if(S.streak.count>0)setTimeout(()=>pushNotif('STREAK ACTIVE','Jour '+S.streak.count+'. Continue.','gold',0),12000);
+}
+</script>
+</body>
+</html>
